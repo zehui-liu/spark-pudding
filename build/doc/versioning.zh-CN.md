@@ -60,8 +60,8 @@ spark-pudding 2.0.0 + Spark 4.0
 
 ```text
 main                  下一个 minor 或 major 版本的开发主线
-v-1.0                 1.0.x 维护
-v-1.1                 1.1.x 维护
+v-1.0-spark-3.4       1.0.x 维护
+v-1.1-spark-3.5       1.1.x 维护
 v-2.0                 2.0.x 维护
 ```
 
