@@ -16,9 +16,10 @@
 
 - **支持 Spark 3.5**：新增 `spark-3.5` Maven profile，选择 Spark 3.5.10、Hudi 0.15.0、Iceberg
   1.5.0 的 Spark 3.5 runtime 和 Paimon 1.3.2 的 Spark 3.5 构件。Spark 3.4 仍为默认的
-  `spark-3.4` profile；作业配置无需修改。
+  `spark-3.4` profile；现有作业流水线配置仍然有效，但使用 Spark 3.5 发行包时 `SPARK_HOME`
+  和 `job.sparkHome` 需要指向 Spark 3.5.10 安装目录。
 - **发行包带 Spark 版本**：发行包目录和压缩包名包含精确的 `spark.version`，避免与其它 Spark
-  基线混淆。
+  基线混淆；Kubernetes 默认镜像 tag 同样包含 Spark 版本。
 - **能力清单 schema 2.2**：新增 `sparkCompatVersion`（`3.4` 或 `3.5`）；schema 2.0/2.1 的清单
   仍可读取，并根据 `sparkVersion` 推导兼容线。
 - **Kafka client 与 Jackson 对齐**：新增 `kafka.clients.version`，将可选 Schema Registry

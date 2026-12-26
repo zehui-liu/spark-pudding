@@ -33,7 +33,9 @@ export PUDDING_HOME="$PWD/build/target/spark-pudding-1.1.0-spark3.4.0"
 export SPARK_HOME=/path/to/spark-3.4.0-bin-hadoop3
 ```
 
-Use `build/target/spark-pudding-1.1.0-spark3.5.10` and Spark 3.5.10 for the Spark 3.5 profile.
+Use `build/target/spark-pudding-1.1.0-spark3.5.10`, Spark 3.5.10, and an image tag such as
+`spark-pudding:1.1.0-spark3.5.10` for the Spark 3.5 profile. Without `--image`, `k8s build-image`
+derives `spark-pudding:<productVersion>-spark<sparkVersion>` so the two Spark lines never share a tag.
 
 All scripts below live in `$PUDDING_HOME/bin`.
 
@@ -57,7 +59,7 @@ kind API server URL.
 ```shell
 "$PUDDING_HOME/bin/pudding" k8s build-image \
   --spark-home "$SPARK_HOME" \
-  --image spark-pudding:1.1.0 \
+  --image spark-pudding:1.1.0-spark3.4.0 \
   --kind-cluster pudding
 ```
 
@@ -88,7 +90,7 @@ API_SERVER="$(kubectl --context kind-pudding config view --minify \
   -c "$PUDDING_HOME/conf/env.k8s.properties" \
   -j "$PUDDING_HOME/k8s/job-example.yaml" \
   --master "k8s://$API_SERVER" \
-  --image spark-pudding:1.1.0 \
+  --image spark-pudding:1.1.0-spark3.4.0 \
   --namespace pudding-k8s-test \
   --service-account spark \
   --resource-base local:///opt/spark-pudding \
@@ -118,7 +120,7 @@ kubectl --context kind-pudding -n pudding-k8s-test create secret generic \
   -c "$PUDDING_HOME/conf/env.k8s.properties" \
   -j "$PUDDING_HOME/k8s/job-example.yaml" \
   --master "k8s://$API_SERVER" \
-  --image spark-pudding:1.1.0 \
+  --image spark-pudding:1.1.0-spark3.4.0 \
   --namespace pudding-k8s-test \
   --service-account spark \
   --job-secret pudding-job-config

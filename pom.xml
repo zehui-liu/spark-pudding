@@ -78,7 +78,7 @@
             <properties>
                 <spark.version>3.4.0</spark.version>
                 <spark.compat.version>3.4</spark.compat.version>
-                <kafka.clients.version>3.4.0</kafka.clients.version>
+                <kafka.clients.version>3.3.2</kafka.clients.version>
                 <jackson.version>2.14.2</jackson.version>
                 <iceberg.spark.binary.version>3.4</iceberg.spark.binary.version>
                 <hudi.version>0.14.0</hudi.version>
@@ -132,7 +132,7 @@
 
         <spark.version>3.4.0</spark.version>
         <spark.compat.version>3.4</spark.compat.version>
-        <kafka.clients.version>3.4.0</kafka.clients.version>
+        <kafka.clients.version>3.3.2</kafka.clients.version>
         <jackson.version>2.14.2</jackson.version>
         <hadoop.version>3.3.4</hadoop.version>
         <aws.sdk.version>1.12.262</aws.sdk.version>

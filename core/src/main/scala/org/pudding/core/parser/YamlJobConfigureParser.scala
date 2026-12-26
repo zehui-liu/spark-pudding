@@ -37,7 +37,8 @@ class YamlJobConfigureParser extends JobConfigureParser {
         case Right(json) => json.toString()
         case Left(errorInfo) => throw new PuddingException(s"parser yaml file error: $errorInfo")
       }
-      JsonMethods.parse(jsonStr).extract[Map[String, Any]]
+      val json = JsonMethods.parse(jsonStr)
+      JobConfigureParser.toConfigValue(json).asInstanceOf[Map[String, Any]]
     } catch {
       case error: PuddingException => throw error
       case NonFatal(error) =>

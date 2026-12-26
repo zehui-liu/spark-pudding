@@ -38,11 +38,17 @@ object CapabilityManifestYaml {
   }
 
   private def toJson(manifest: CapabilityManifest): JObject = {
+    val compatField =
+      if (manifest.schemaVersion == "2.0" || manifest.schemaVersion == "2.1") {
+        List.empty[JField]
+      } else {
+        List(JField("sparkCompatVersion", JString(manifest.sparkCompatVersion)))
+      }
     JObject(List(
       JField("schemaVersion", JString(manifest.schemaVersion)),
       JField("productVersion", JString(manifest.productVersion)),
-      JField("sparkVersion", JString(manifest.sparkVersion)),
-      JField("sparkCompatVersion", JString(manifest.sparkCompatVersion)),
+      JField("sparkVersion", JString(manifest.sparkVersion))
+    ) ++ compatField ++ List(
       JField("scalaBinaryVersion", JString(manifest.scalaBinaryVersion)),
       JField("generatedAt", JString(manifest.generatedAt)),
       JField(

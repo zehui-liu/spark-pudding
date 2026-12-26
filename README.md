@@ -120,7 +120,8 @@ matrix, validation rules and trigger syntax.
 ## Quick start
 
 1. Unpack the distribution and set the environment. The example uses the Spark 3.4 profile; for
-   Spark 3.5.10 use the same steps with `spark-pudding-1.1.0-spark3.5.10`:
+   Spark 3.5.10 use the same steps with `spark-pudding-1.1.0-spark3.5.10` and point `SPARK_HOME`
+   and `job.sparkHome` at the matching Spark 3.5.10 installation:
 
 ```shell
 mkdir -p spark-pudding-1.1.0-spark3.4.0
@@ -148,7 +149,7 @@ otherwise set them here. The client and drivers require JDK 11 or 17.
 ```yaml
 job:
   mode: batch
-  sparkHome: '/path/to/spark-3.4.0-bin-hadoop3'
+  sparkHome: '/path/to/spark-3.4.0-bin-hadoop3'   # use spark-3.5.10-bin-hadoop3 for Spark 3.5.10
   sparkPuddingHome: '/path/to/spark-pudding-1.1.0-spark3.4.0'
   master: local[*]
   deployMode: client

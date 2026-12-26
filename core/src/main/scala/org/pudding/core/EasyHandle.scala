@@ -130,7 +130,7 @@ trait EasyHandle {
    * @return the corresponding struct type
    */
   def createStructType(schemas: Map[String, String]): StructType =
-    StructType(schemas.map { case (k, v) => StructField(k, DataType.fromDDL(v)) }.toSeq)
+    StructType(schemas.toSeq.map { case (k, v) => StructField(k, DataType.fromDDL(v)) })
 
   /**
    * Project and cast columns according to a prepared schema map.
@@ -139,7 +139,7 @@ trait EasyHandle {
    * @return the projected columns
    */
   def getColumns(schemas: Map[String, String]): Seq[Column] =
-    schemas.map { case (k, v) => col(k).cast(v) }.toList
+    schemas.toSeq.map { case (k, v) => col(k).cast(v) }.toList
 
   /**
    * Convert a string value to the Java/Scala type named by the schema type.

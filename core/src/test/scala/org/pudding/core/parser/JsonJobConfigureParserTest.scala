@@ -56,6 +56,33 @@ class JsonJobConfigureParserTest extends AnyFunSuite with Matchers {
     pipeline.sinks.head.dependency shouldBe "source-1"
   }
 
+  test("preserve schema field order for more than four fields") {
+    val pipeline = parser.parseFromString(
+      """
+        |{
+        |  "job": {"mode": "batch", "appName": "json schema order"},
+        |  "source": [{
+        |    "type": "file-common-source",
+        |    "id": "source-1",
+        |    "config": {
+        |      "schema": {
+        |        "id": "long",
+        |        "name": "string",
+        |        "age": "int",
+        |        "city": "string",
+        |        "amount": "double"
+        |      }
+        |    }
+        |  }],
+        |  "sink": [{"type": "console-sink", "id": "sink-1", "dependency": "source-1"}]
+        |}
+        |""".stripMargin)
+
+    val schema = pipeline.sources.head.config.get("schema")
+      .asInstanceOf[Map[String, Any]]
+    schema.keys.toSeq shouldBe Seq("id", "name", "age", "city", "amount")
+  }
+
   test("reject malformed JSON with a PuddingException") {
     val error = intercept[PuddingException] {
       parser.parseFromString("{ not-json")

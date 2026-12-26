@@ -14,7 +14,12 @@
 
 ## 发行包结构
 
-压缩包解压后是一个目录：
+压缩包内的文件直接位于归档根目录，请解压到以发行包命名的目录中：
+
+```shell
+mkdir -p spark-pudding-1.1.0-spark3.4.0
+tar -xzf spark-pudding-1.1.0-spark3.4.0.tar.gz -C spark-pudding-1.1.0-spark3.4.0
+```
 
 ```text
 spark-pudding-1.1.0-spark3.4.0/
@@ -185,13 +190,13 @@ client 会把作业配置写入仅提交用户可读的临时文件；cluster �
 指定该位置：
 
 ```shell
-hdfs dfs -put "$PUDDING_HOME" /apps/spark-pudding/1.1.0
+hdfs dfs -put "$PUDDING_HOME" /apps/spark-pudding/1.1.0-spark3.4.0
 
 "$PUDDING_HOME/bin/pudding-client.jar" \
   -c "$PUDDING_HOME/conf/env.properties" \
   -j /etc/pudding/orders-sync.yaml \
   --target yarn \
-  --resourceBase hdfs:///apps/spark-pudding/1.1.0
+  --resourceBase hdfs:///apps/spark-pudding/1.1.0-spark3.4.0
 ```
 
 ### Kubernetes 示例
@@ -203,7 +208,7 @@ hdfs dfs -put "$PUDDING_HOME" /apps/spark-pudding/1.1.0
   -c "$PUDDING_HOME/conf/env.k8s.properties" \
   -j "$PUDDING_HOME/k8s/job-example.yaml" \
   --master "k8s://https://kubernetes.example:443" \
-  --image registry.example/spark-pudding:1.1.0 \
+  --image registry.example/spark-pudding:1.1.0-spark3.4.0 \
   --namespace data-platform \
   --service-account spark \
   --resource-base local:///opt/spark-pudding
@@ -430,7 +435,7 @@ Bearer token 从 `--auth-token-file` 或 `PUDDING_MAINTENANCE_TOKEN` 读取，�
 # 2. 构建镜像并加载到 kind
 "$PUDDING_HOME/bin/pudding" k8s build-image \
   --spark-home "$SPARK_HOME" \
-  --image spark-pudding:1.1.0 \
+  --image spark-pudding:1.1.0-spark3.4.0 \
   --kind-cluster pudding
 
 # 3. 提交作业
@@ -438,7 +443,7 @@ Bearer token 从 `--auth-token-file` 或 `PUDDING_MAINTENANCE_TOKEN` 读取，�
   -c "$PUDDING_HOME/conf/env.k8s.properties" \
   -j "$PUDDING_HOME/k8s/job-example.yaml" \
   --master "k8s://https://127.0.0.1:6443" \
-  --image spark-pudding:1.1.0 \
+  --image spark-pudding:1.1.0-spark3.4.0 \
   --namespace pudding-k8s-test \
   --service-account spark \
   --resource-base local:///opt/spark-pudding

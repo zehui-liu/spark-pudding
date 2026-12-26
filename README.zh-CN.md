@@ -108,7 +108,7 @@ job:
 ## 快速开始
 
 1. 解压发行包并设置环境。示例使用 Spark 3.4 profile；Spark 3.5.10 请将目录和压缩包名替换为
-   `spark-pudding-1.1.0-spark3.5.10`：
+   `spark-pudding-1.1.0-spark3.5.10`，并将 `SPARK_HOME` 和 `job.sparkHome` 指向 Spark 3.5.10：
 
 ```shell
 mkdir -p spark-pudding-1.1.0-spark3.4.0
@@ -136,7 +136,7 @@ YARN_CONF_DIR=/path/to/hadoop/etc/hadoop
 ```yaml
 job:
   mode: batch
-  sparkHome: '/path/to/spark-3.4.0-bin-hadoop3'
+  sparkHome: '/path/to/spark-3.4.0-bin-hadoop3'   # Spark 3.5.10 使用 spark-3.5.10-bin-hadoop3
   sparkPuddingHome: '/path/to/spark-pudding-1.1.0-spark3.4.0'
   master: local[*]
   deployMode: client

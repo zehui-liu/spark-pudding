@@ -21,6 +21,7 @@ import java.nio.file.{Files, Path}
 import java.sql.Date
 
 import scala.collection.JavaConverters._
+import scala.collection.immutable.ListMap
 
 import org.apache.spark.sql.{DataFrame, Row, SparkSession}
 import org.scalatest.BeforeAndAfterAll
@@ -108,6 +109,37 @@ class FileSourceTest extends AnyFunSuite with Matchers with BeforeAndAfterAll {
     assert(rows.head.get(1) == 3.1415926)
     assert(rows.head.get(2) == 1)
     assert(rows.head.get(3) == Date.valueOf("2024-11-21"))
+  }
+
+  test("text conversion preserves schema order and treats the delimiter literally") {
+    withTempDirectory { directory =>
+      Files.write(
+        directory.resolve("line.txt"),
+        "1|alice|30|nyc|9.5\n".getBytes(StandardCharsets.UTF_8))
+      val config = Some(Map(
+        "path" -> directory.toString,
+        "fileType" -> "text",
+        "forceConvertSchema" -> true,
+        "textDelimiter" -> "|",
+        "schema" -> ListMap(
+          "id" -> "long",
+          "name" -> "string",
+          "age" -> "int",
+          "city" -> "string",
+          "amount" -> "double"
+        )
+      ))
+
+      val dataFrame = new FileSource().initData(sparkSession, config)
+      dataFrame.schema.fieldNames.toSeq shouldBe
+        Seq("id", "name", "age", "city", "amount")
+      val row = dataFrame.collect().head
+      row.getLong(0) shouldBe 1L
+      row.getString(1) shouldBe "alice"
+      row.getInt(2) shouldBe 30
+      row.getString(3) shouldBe "nyc"
+      row.getDouble(4) shouldBe 9.5
+    }
   }
 
   private val mockJsonConfig = Some(Map(

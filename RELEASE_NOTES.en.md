@@ -16,9 +16,12 @@ Highlights:
 
 - **Spark 3.5 support**: the new `spark-3.5` Maven profile selects Spark 3.5.10, Hudi 0.15.0,
   Iceberg 1.5.0's Spark 3.5 runtime and Paimon 1.3.2's Spark 3.5 artifact. Spark 3.4 remains
-  the default `spark-3.4` profile; no job configuration changes are required.
+  the default `spark-3.4` profile; existing job pipeline configuration remains valid, but
+  `SPARK_HOME` and `job.sparkHome` must point at the Spark 3.5.10 installation for the Spark 3.5
+  distribution.
 - **Spark-versioned distributions**: distribution directories and archives include the exact
-  `spark.version` so a package cannot be mistaken for a different Spark baseline.
+  `spark.version` so a package cannot be mistaken for a different Spark baseline. The default
+  Kubernetes image tag includes the same Spark version.
 - **Capability manifest schema 2.2**: adds `sparkCompatVersion` (`3.4` or `3.5`); manifests
   written with schema 2.0/2.1 remain readable and derive the compatibility line from
   `sparkVersion`.

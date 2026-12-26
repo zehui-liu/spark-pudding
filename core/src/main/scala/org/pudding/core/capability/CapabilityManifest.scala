@@ -261,6 +261,10 @@ object CapabilityManifest {
     if (manifest.components.isEmpty) {
       throw new PuddingException(s"capability manifest in $source has no components")
     }
+    if (manifest.sparkCompatVersion != this.compatVersionOf(manifest.sparkVersion)) {
+      throw new PuddingException(
+        s"capability manifest in $source has sparkCompatVersion that does not match sparkVersion")
+    }
     this.validateComponents(manifest.components, source)
   }
 

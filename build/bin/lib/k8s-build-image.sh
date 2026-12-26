@@ -44,7 +44,8 @@ Options:
   --spark-home <dir>      Spark distribution directory (or set SPARK_HOME)
   --pudding-home <dir>    Unpacked spark-pudding distribution
                           (default: parent of this script)
-  --image <name:tag>      Output image (default: spark-pudding:<version>)
+  --image <name:tag>      Output image
+                          (default: spark-pudding:<version>-spark<spark-version>)
   --base-image <image>    Debian/Ubuntu-style base with bash and useradd
                           (default: eclipse-temurin:11-jdk-jammy)
   --kind-cluster <name>   Load the image into a kind cluster after building
@@ -157,9 +158,6 @@ PUDDING_VERSION="$(basename "$CORE_JAR")"
 PUDDING_VERSION="${PUDDING_VERSION#pudding-core-}"
 PUDDING_VERSION="${PUDDING_VERSION%.jar}"
 [[ -n "$PUDDING_VERSION" ]] || PUDDING_VERSION="dev"
-if [[ -z "$IMAGE" ]]; then
-  IMAGE="spark-pudding:${PUDDING_VERSION}"
-fi
 
 SPARK_VERSION="unknown"
 if [[ -f "$SPARK_HOME/RELEASE" ]]; then
@@ -180,6 +178,15 @@ elif [[ "$SPARK_VERSION" == "unknown" ]]; then
 elif [[ "$SPARK_VERSION" != "$EXPECTED_SPARK_VERSION" ]]; then
   die "Spark $SPARK_VERSION at $SPARK_HOME does not match the distribution baseline" \
     "$EXPECTED_SPARK_VERSION; use a matching Spark distribution"
+fi
+
+if [[ -z "$IMAGE" ]]; then
+  IMAGE="spark-pudding:${PUDDING_VERSION}"
+  if [[ -n "$EXPECTED_SPARK_VERSION" ]]; then
+    IMAGE="${IMAGE}-spark${EXPECTED_SPARK_VERSION}"
+  elif [[ "$SPARK_VERSION" != "unknown" ]]; then
+    IMAGE="${IMAGE}-spark${SPARK_VERSION}"
+  fi
 fi
 
 echo "staging build context for $IMAGE" >&2

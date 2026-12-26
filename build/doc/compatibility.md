@@ -51,7 +51,7 @@ coupled Spark-bound properties together:
 - `spark.version` selects the Spark and Kafka connector artifacts;
 - `spark.compat.version` is the compatibility line written to the capability manifest;
 - `kafka.clients.version` pins the `kafka-clients` API used by the optional Schema Registry
-  runtime to the version Spark's Kafka connector is built against (3.4.0 for Spark 3.4, 3.4.1
+  runtime to the version Spark's Kafka connector is built against (3.3.2 for Spark 3.4, 3.4.1
   for Spark 3.5); it does not equal `spark.version` on Spark 3.5;
 - `jackson.version` pins `jackson-core`, `jackson-databind` and `jackson-annotations` to the
   Jackson line of the Spark profile (2.14.2 for Spark 3.4, 2.15.2 for Spark 3.5), so Spark's

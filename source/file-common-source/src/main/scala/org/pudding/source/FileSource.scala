@@ -17,8 +17,10 @@
 package org.pudding.source
 
 import java.util.Locale
+import java.util.regex.Pattern
 
 import scala.collection.JavaConverters._
+import scala.collection.immutable.ListMap
 
 import org.apache.spark.sql.{DataFrame, Encoder, Row, SparkSession}
 import org.apache.spark.sql.types.StructType
@@ -83,21 +85,21 @@ class FileSource extends DataSource {
 
     val configuredSchema = cfg.get(SCHEMA_KEY).filter(_ != null) match {
       case Some(schemas: Map[_, _]) =>
-        Some(schemas.map {
+        Some(ListMap(schemas.toSeq.map {
           case (name, schemaType) =>
             if (name == null || schemaType == null) {
               throw new PuddingException(s"$SCHEMA_KEY can not contain a null key or value")
             }
             name.toString -> schemaType.toString
-        }.toMap)
+        }: _*))
       case Some(schemas: java.util.Map[_, _]) =>
-        Some(schemas.asScala.map {
+        Some(ListMap(schemas.asScala.toSeq.map {
           case (name, schemaType) =>
             if (name == null || schemaType == null) {
               throw new PuddingException(s"$SCHEMA_KEY can not contain a null key or value")
             }
             name.toString -> schemaType.toString
-        }.toMap)
+        }: _*))
       case Some(_) => throw new PuddingException(s"$SCHEMA_KEY must be a map")
       case None => None
     }
@@ -147,18 +149,18 @@ class FileSource extends DataSource {
           case None => DEFAULT_TEXT_DELIMITER_KEY
         }
 
+        val schemaEntries = schemas.toSeq
         originalDataFrame.map(row => {
-          val columns = row.getString(0).split(textDelimiter)
-          if (columns.size < schemas.size) {
+          val columns = row.getString(0).split(Pattern.quote(textDelimiter), -1)
+          if (columns.size < schemaEntries.size) {
             throw new PuddingException(
-              s"text line has ${columns.size} columns, but $SCHEMA_KEY requires ${schemas.size}")
+              s"text line has ${columns.size} columns, but $SCHEMA_KEY requires " +
+                s"${schemaEntries.size}")
           }
 
-          var i = -1
-          val cols = schemas.map { case (_, v) =>
-            i += 1
+          val cols = schemaEntries.zipWithIndex.map { case ((_, v), i) =>
             buildRow(columns(i), v)
-          }.toSeq
+          }
           Row(cols: _*)
         })(this.rowEncoder(this.createStructType(schemas)))
       } else {

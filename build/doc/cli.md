@@ -15,7 +15,13 @@ setup, see [../k8s/README.md](../k8s/README.md).
 
 ## Distribution layout
 
-The archive unpacks into one directory:
+The archive entries are placed at the archive root, so extract it into a directory named after
+the distribution:
+
+```shell
+mkdir -p spark-pudding-1.1.0-spark3.4.0
+tar -xzf spark-pudding-1.1.0-spark3.4.0.tar.gz -C spark-pudding-1.1.0-spark3.4.0
+```
 
 ```text
 spark-pudding-1.1.0-spark3.4.0/
@@ -195,13 +201,13 @@ If the library jars are not reachable from cluster nodes, copy the distribution 
 `--resourceBase` to the client jar:
 
 ```shell
-hdfs dfs -put "$PUDDING_HOME" /apps/spark-pudding/1.1.0
+hdfs dfs -put "$PUDDING_HOME" /apps/spark-pudding/1.1.0-spark3.4.0
 
 "$PUDDING_HOME/bin/pudding-client.jar" \
   -c "$PUDDING_HOME/conf/env.properties" \
   -j /etc/pudding/orders-sync.yaml \
   --target yarn \
-  --resourceBase hdfs:///apps/spark-pudding/1.1.0
+  --resourceBase hdfs:///apps/spark-pudding/1.1.0-spark3.4.0
 ```
 
 ### Kubernetes example
@@ -214,7 +220,7 @@ the Secret reference to the driver:
   -c "$PUDDING_HOME/conf/env.k8s.properties" \
   -j "$PUDDING_HOME/k8s/job-example.yaml" \
   --master "k8s://https://kubernetes.example:443" \
-  --image registry.example/spark-pudding:1.1.0 \
+  --image registry.example/spark-pudding:1.1.0-spark3.4.0 \
   --namespace data-platform \
   --service-account spark \
   --resource-base local:///opt/spark-pudding
@@ -450,7 +456,7 @@ The three Kubernetes commands are also documented in [../k8s/README.md](../k8s/R
 # 2. Build an image and load it into kind
 "$PUDDING_HOME/bin/pudding" k8s build-image \
   --spark-home "$SPARK_HOME" \
-  --image spark-pudding:1.1.0 \
+  --image spark-pudding:1.1.0-spark3.4.0 \
   --kind-cluster pudding
 
 # 3. Submit a job
@@ -458,7 +464,7 @@ The three Kubernetes commands are also documented in [../k8s/README.md](../k8s/R
   -c "$PUDDING_HOME/conf/env.k8s.properties" \
   -j "$PUDDING_HOME/k8s/job-example.yaml" \
   --master "k8s://https://127.0.0.1:6443" \
-  --image spark-pudding:1.1.0 \
+  --image spark-pudding:1.1.0-spark3.4.0 \
   --namespace pudding-k8s-test \
   --service-account spark \
   --resource-base local:///opt/spark-pudding
