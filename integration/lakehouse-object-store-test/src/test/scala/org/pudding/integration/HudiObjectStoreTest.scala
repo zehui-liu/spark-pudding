@@ -16,7 +16,6 @@
 
 package org.pudding.integration
 
-import org.apache.hudi.common.table.HoodieTableMetaClient
 import org.apache.spark.sql.DataFrame
 import org.apache.spark.sql.functions.max
 import org.pudding.core.definition.{
@@ -179,10 +178,11 @@ class HudiObjectStoreTest extends AnyFunSuite with Matchers with BeforeAndAfterA
   }
 
   private def latestCommit(path: String): String = {
-    val metaClient = HoodieTableMetaClient.builder()
-      .setConf(this.context.spark.sessionState.newHadoopConf())
-      .setBasePath(path)
-      .build()
+    val metaClient =
+      org.pudding.sink.HudiCompat.metaClientBuilder(
+        this.context.spark.sessionState.newHadoopConf())
+        .setBasePath(path)
+        .build()
     metaClient.getCommitsTimeline.filterCompletedInstants.lastInstant().get().getTimestamp
   }
 }

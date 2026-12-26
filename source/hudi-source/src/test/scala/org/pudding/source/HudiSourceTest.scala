@@ -23,7 +23,6 @@ import scala.collection.JavaConverters._
 import scala.util.Try
 
 import org.apache.hadoop.fs.{FileSystem, Path}
-import org.apache.hudi.common.table.HoodieTableMetaClient
 import org.apache.spark.sql.{DataFrame, SparkSession}
 import org.pudding.core.PuddingException
 import org.pudding.core.catalog.ResolvedCatalog
@@ -206,8 +205,7 @@ class HudiSourceTest extends AnyFunSuite with Matchers with BeforeAndAfterAll {
   }
 
   private def latestCommit(path: FilePath): String = {
-    val metaClient = HoodieTableMetaClient.builder()
-      .setConf(sparkSession.sessionState.newHadoopConf())
+    val metaClient = HudiCompat.metaClientBuilder(sparkSession.sessionState.newHadoopConf())
       .setBasePath(path.toString)
       .build()
     metaClient.getCommitsTimeline.filterCompletedInstants.lastInstant().get().getTimestamp

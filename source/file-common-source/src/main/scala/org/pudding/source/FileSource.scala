@@ -17,11 +17,13 @@
 package org.pudding.source
 
 import java.util.Locale
+import java.util.regex.Pattern
 
 import scala.collection.JavaConverters._
+import scala.collection.immutable.ListMap
 
-import org.apache.spark.sql.catalyst.encoders.RowEncoder
-import org.apache.spark.sql.{DataFrame, Row, SparkSession}
+import org.apache.spark.sql.{DataFrame, Encoder, Row, SparkSession}
+import org.apache.spark.sql.types.StructType
 
 import org.pudding.core.PuddingException
 import org.pudding.core.configure.ExecutionMode
@@ -83,21 +85,21 @@ class FileSource extends DataSource {
 
     val configuredSchema = cfg.get(SCHEMA_KEY).filter(_ != null) match {
       case Some(schemas: Map[_, _]) =>
-        Some(schemas.map {
+        Some(ListMap(schemas.toSeq.map {
           case (name, schemaType) =>
             if (name == null || schemaType == null) {
               throw new PuddingException(s"$SCHEMA_KEY can not contain a null key or value")
             }
             name.toString -> schemaType.toString
-        }.toMap)
+        }: _*))
       case Some(schemas: java.util.Map[_, _]) =>
-        Some(schemas.asScala.map {
+        Some(ListMap(schemas.asScala.toSeq.map {
           case (name, schemaType) =>
             if (name == null || schemaType == null) {
               throw new PuddingException(s"$SCHEMA_KEY can not contain a null key or value")
             }
             name.toString -> schemaType.toString
-        }.toMap)
+        }: _*))
       case Some(_) => throw new PuddingException(s"$SCHEMA_KEY must be a map")
       case None => None
     }
@@ -147,20 +149,20 @@ class FileSource extends DataSource {
           case None => DEFAULT_TEXT_DELIMITER_KEY
         }
 
+        val schemaEntries = schemas.toSeq
         originalDataFrame.map(row => {
-          val columns = row.getString(0).split(textDelimiter)
-          if (columns.size < schemas.size) {
+          val columns = row.getString(0).split(Pattern.quote(textDelimiter), -1)
+          if (columns.size < schemaEntries.size) {
             throw new PuddingException(
-              s"text line has ${columns.size} columns, but $SCHEMA_KEY requires ${schemas.size}")
+              s"text line has ${columns.size} columns, but $SCHEMA_KEY requires " +
+                s"${schemaEntries.size}")
           }
 
-          var i = -1
-          val cols = schemas.map { case (_, v) =>
-            i += 1
+          val cols = schemaEntries.zipWithIndex.map { case ((_, v), i) =>
             buildRow(columns(i), v)
-          }.toSeq
+          }
           Row(cols: _*)
-        })(RowEncoder(this.createStructType(schemas)))
+        })(this.rowEncoder(this.createStructType(schemas)))
       } else {
         val schemasSize = schemas.size
         val dataFrameLength = originalDataFrame.schema.length
@@ -174,6 +176,30 @@ class FileSource extends DataSource {
     } else {
       originalDataFrame
     }
+  }
+
+  /**
+   * Spark 3.5 exposes `Encoders.row(schema)` for a `Row` encoder and no longer publishes
+   * `RowEncoder.apply`; Spark 3.4 only has `RowEncoder.apply`. Resolve whichever exists at
+   * runtime so one connector compiles against both Spark lines.
+   */
+  private def rowEncoder(schema: StructType): Encoder[Row] = {
+    // scalastyle:off classforname
+    val encoders = Class.forName("org.apache.spark.sql.Encoders$")
+    val module = encoders.getField("MODULE$").get(null)
+    try {
+      encoders.getMethod("row", classOf[StructType])
+        .invoke(module, schema)
+        .asInstanceOf[Encoder[Row]]
+    } catch {
+      case _: NoSuchMethodException =>
+        val rowEncoder =
+          Class.forName("org.apache.spark.sql.catalyst.encoders.RowEncoder")
+        rowEncoder.getMethod("apply", classOf[StructType])
+          .invoke(null, schema)
+          .asInstanceOf[Encoder[Row]]
+    }
+    // scalastyle:on classforname
   }
 
   private def requiredString(cfg: Map[String, Any], key: String): String = {

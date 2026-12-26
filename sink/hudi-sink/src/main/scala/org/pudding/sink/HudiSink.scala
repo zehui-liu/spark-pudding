@@ -322,8 +322,7 @@ class HudiSink extends DataSink {
           TimelineState(transactionCommitted = false, newestFencingToken = 0L)
         } else {
           try {
-            val meta = HoodieTableMetaClient.builder()
-              .setConf(hadoopConf)
+            val meta = HudiCompat.metaClientBuilder(hadoopConf)
               .setBasePath(path)
               .build()
             val timeline = meta.getActiveTimeline

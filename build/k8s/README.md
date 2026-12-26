@@ -19,19 +19,23 @@ The default resource base is therefore `local:///opt/spark-pudding`.
 ## Prerequisites
 
 - The unpacked spark-pudding distribution (`mvn -B verify` output)
-- Spark 3.4.0, matching the project baseline; `pudding k8s build-image` compares the Spark `RELEASE`
-  version with the client manifest when both are available and rejects a mismatch, otherwise it
-  warns and continues
+- Spark 3.4.0 or 3.5.10, matching the Spark profile of the distribution; `pudding k8s build-image`
+  compares the Spark `RELEASE` version with the client manifest when both are available and
+  rejects a mismatch, otherwise it warns and continues
 - Docker, kubectl, kind for the local test; a registry and cluster for production
 - Java 11 or 17 on the submission host
 
 Build the distribution first:
 
 ```shell
-mvn -B verify
-export PUDDING_HOME="$PWD/build/target/spark-pudding-1.0.0"
+mvn -B verify                 # or: mvn -B verify -Pspark-3.5
+export PUDDING_HOME="$PWD/build/target/spark-pudding-1.1.0-spark3.4.0"
 export SPARK_HOME=/path/to/spark-3.4.0-bin-hadoop3
 ```
+
+Use `build/target/spark-pudding-1.1.0-spark3.5.10`, Spark 3.5.10, and an image tag such as
+`spark-pudding:1.1.0-spark3.5.10` for the Spark 3.5 profile. Without `--image`, `k8s build-image`
+derives `spark-pudding:<productVersion>-spark<sparkVersion>` so the two Spark lines never share a tag.
 
 All scripts below live in `$PUDDING_HOME/bin`.
 
@@ -55,7 +59,7 @@ kind API server URL.
 ```shell
 "$PUDDING_HOME/bin/pudding" k8s build-image \
   --spark-home "$SPARK_HOME" \
-  --image spark-pudding:1.0.0 \
+  --image spark-pudding:1.1.0-spark3.4.0 \
   --kind-cluster pudding
 ```
 
@@ -86,7 +90,7 @@ API_SERVER="$(kubectl --context kind-pudding config view --minify \
   -c "$PUDDING_HOME/conf/env.k8s.properties" \
   -j "$PUDDING_HOME/k8s/job-example.yaml" \
   --master "k8s://$API_SERVER" \
-  --image spark-pudding:1.0.0 \
+  --image spark-pudding:1.1.0-spark3.4.0 \
   --namespace pudding-k8s-test \
   --service-account spark \
   --resource-base local:///opt/spark-pudding \
@@ -116,7 +120,7 @@ kubectl --context kind-pudding -n pudding-k8s-test create secret generic \
   -c "$PUDDING_HOME/conf/env.k8s.properties" \
   -j "$PUDDING_HOME/k8s/job-example.yaml" \
   --master "k8s://$API_SERVER" \
-  --image spark-pudding:1.0.0 \
+  --image spark-pudding:1.1.0-spark3.4.0 \
   --namespace pudding-k8s-test \
   --service-account spark \
   --job-secret pudding-job-config

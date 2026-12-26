@@ -31,7 +31,8 @@ class JsonJobConfigureParser extends JobConfigureParser {
 
   override def parseFromString(pipelineCfgStr: String): JobPipelineConf = {
     val configMap = try {
-      JsonMethods.parse(pipelineCfgStr).extract[Map[String, Any]]
+      val json = JsonMethods.parse(pipelineCfgStr)
+      JobConfigureParser.toConfigValue(json).asInstanceOf[Map[String, Any]]
     } catch {
       case error: Exception =>
         throw new PuddingException(

@@ -22,7 +22,7 @@
 
     <groupId>org.pudding</groupId>
     <artifactId>spark-pudding-parent</artifactId>
-    <version>1.0.1-SNAPSHOT</version>
+    <version>1.1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>spark-pudding</name>
@@ -66,6 +66,45 @@
     </modules>
 
     <profiles>
+        <!-- Spark compatibility lines. Spark 3.4 and 3.5 are built from the same source tree;
+             select one profile per build. The coupled Spark-bound versions change together:
+             overriding only spark.version through -D would leave the binary-version properties
+             at 3.4 and resolve the wrong Hudi/Iceberg/Paimon runtime artifacts. -->
+        <profile>
+            <id>spark-3.4</id>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+            </activation>
+            <properties>
+                <spark.version>3.4.0</spark.version>
+                <spark.compat.version>3.4</spark.compat.version>
+                <kafka.clients.version>3.3.2</kafka.clients.version>
+                <jackson.version>2.14.2</jackson.version>
+                <iceberg.spark.binary.version>3.4</iceberg.spark.binary.version>
+                <hudi.version>0.14.0</hudi.version>
+                <hudi.spark.binary.version>3.4</hudi.spark.binary.version>
+                <paimon.spark.binary.version>3.4</paimon.spark.binary.version>
+            </properties>
+        </profile>
+        <profile>
+            <id>spark-3.5</id>
+            <properties>
+                <spark.version>3.5.10</spark.version>
+                <spark.compat.version>3.5</spark.compat.version>
+                <!-- Spark 3.5.10's spark-sql-kafka connector is built against kafka-clients
+                     3.4.1; kafka-clients does not track the Spark version. -->
+                <kafka.clients.version>3.4.1</kafka.clients.version>
+                <!-- Keep jackson-core on the same line as Spark's jackson-databind; Spark's
+                     transitive avro dependency otherwise selects an older jackson-core. -->
+                <jackson.version>2.15.2</jackson.version>
+                <iceberg.spark.binary.version>3.5</iceberg.spark.binary.version>
+                <!-- Hudi 0.14.0 does not publish a Spark 3.5 bundle; 0.15.0 publishes both
+                     3.4 and 3.5 bundles. -->
+                <hudi.version>0.15.0</hudi.version>
+                <hudi.spark.binary.version>3.5</hudi.spark.binary.version>
+                <paimon.spark.binary.version>3.5</paimon.spark.binary.version>
+            </properties>
+        </profile>
         <!-- JDK 17 requires module access for Spark and Hudi/Hadoop reflection. The test
              process is forked by the ScalaTest plugin, so the opens are supplied through its
              argLine. -->
@@ -92,6 +131,9 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
         <spark.version>3.4.0</spark.version>
+        <spark.compat.version>3.4</spark.compat.version>
+        <kafka.clients.version>3.3.2</kafka.clients.version>
+        <jackson.version>2.14.2</jackson.version>
         <hadoop.version>3.3.4</hadoop.version>
         <aws.sdk.version>1.12.262</aws.sdk.version>
         <gcs.connector.version>hadoop3-2.2.23</gcs.connector.version>
@@ -112,7 +154,7 @@
         <testcontainers.version>1.21.4</testcontainers.version>
         <!--
           Iceberg's Spark runtime uses scala.jdk.CollectionConverters while being published for
-          Scala 2.12; scala-collection-compat supplies that shim on Spark 3.4.
+          Scala 2.12; scala-collection-compat supplies that shim on Spark 3.4 and 3.5.
         -->
         <scala.collection.compat.version>2.12.0</scala.collection.compat.version>
         <circe.version>0.14.2</circe.version>
@@ -155,6 +197,25 @@
                 <groupId>org.scala-lang</groupId>
                 <artifactId>scala-library</artifactId>
                 <version>${scala.version}</version>
+            </dependency>
+
+            <!-- Spark 3.5's transitive avro dependency pulls an older jackson-core than
+                 Spark's jackson-databind. Pin the Jackson core artifacts to one line per
+                 Spark profile. -->
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-core</artifactId>
+                <version>${jackson.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-databind</artifactId>
+                <version>${jackson.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-annotations</artifactId>
+                <version>${jackson.version}</version>
             </dependency>
 
             <dependency>

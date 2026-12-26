@@ -21,7 +21,7 @@ import java.util.Locale
 import org.pudding.maintenance.api.{MaintenanceActions, MaintenanceRequest, MaintenanceUsageException, MaintenanceValues}
 
 /**
- * Hudi 0.14 procedure SQL. `run_clean` resolves a registered catalog table; compaction,
+ * Hudi 0.14/0.15 procedure SQL. `run_clean` resolves a registered catalog table; compaction,
  * clustering and archive can operate directly on a path.
  */
 private[spark] object HudiSql {

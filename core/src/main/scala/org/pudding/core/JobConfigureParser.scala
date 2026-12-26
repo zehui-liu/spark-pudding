@@ -21,6 +21,8 @@ import java.util.Locale
 import scala.collection.JavaConverters._
 import scala.collection.immutable._
 
+import org.json4s._
+
 import org.pudding.core.JobConfigureParser._
 import org.pudding.core.configure._
 import org.pudding.core.parser._
@@ -321,16 +323,30 @@ object JobConfigureParser extends EasyHandle {
     case _ => throw new PuddingException(s"$field entries must be a map")
   }
 
+  /**
+   * Convert a parsed JSON/YAML value into Scala collections while preserving object key order.
+   * Schema maps are positional for text and streaming CSV sources, so HashMap iteration order
+   * must not leak into schema fields.
+   */
+  private[core] def toConfigValue(value: JValue): Any = value match {
+    case JObject(fields) =>
+      ListMap(fields.map { case (name, fieldValue) =>
+        name -> toConfigValue(fieldValue)
+      }: _*)
+    case JArray(items) => items.map(toConfigValue)
+    case other => other.values
+  }
+
   private def checkedMap(
       map: scala.collection.Map[_, _],
       field: String): Map[String, Any] = {
-    map.map {
+    ListMap(map.toSeq.map {
       case (key, item) =>
         if (key == null || item == null) {
           throw new PuddingException(s"$field can not contain a null key or value")
         }
         key.toString -> item
-    }.toMap
+    }: _*)
   }
 
   private def extractConfig(configMap: Map[String, Any]): Option[Map[String, Any]] = {

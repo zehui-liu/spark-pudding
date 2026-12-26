@@ -17,6 +17,7 @@
 package org.pudding.core.parser
 
 import scala.collection.JavaConverters._
+import scala.collection.immutable.ListMap
 
 import com.typesafe.config.{Config, ConfigFactory}
 
@@ -49,7 +50,9 @@ class HoconJobConfigureParser extends JobConfigureParser {
    */
   private def convertValue(value: Any): Any = value match {
     case map: java.util.Map[_, _] =>
-      map.asScala.map { case (k, v) => k.toString -> convertValue(v) }.toMap
+      ListMap(map.asScala.toSeq.map {
+        case (k, v) => k.toString -> convertValue(v)
+      }: _*)
     case list: java.util.List[_] =>
       list.asScala.map(convertValue).toList
     case other => other

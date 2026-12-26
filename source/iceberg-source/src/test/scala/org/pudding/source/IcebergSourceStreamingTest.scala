@@ -91,7 +91,7 @@ class IcebergSourceStreamingTest extends AnyFunSuite with Matchers with BeforeAn
       (2, "jerry", "2026-01-02")
     ).toDF("id", "name", "dt")
       .write.format("iceberg")
-      .mode("overwrite")
+      .mode("append")
       .saveAsTable(s"local.default.$name")
   }
 

@@ -1,8 +1,9 @@
 # Lakehouse capability matrix
 
 This page summarizes the supported source, sink, catalog and full-refresh behavior for Apache
-Hudi 0.14.0, Apache Iceberg 1.5.0 and Apache Paimon 1.3.2 on Spark 3.4. It is a companion to
-[incremental-sync.md](incremental-sync.md) and [streaming-state.md](streaming-state.md).
+Hudi 0.14.0 (Spark 3.4) or 0.15.0 (Spark 3.5), Apache Iceberg 1.5.0 and Apache Paimon 1.3.2 on
+Spark 3.4 and Spark 3.5. It is a companion to [incremental-sync.md](incremental-sync.md) and
+[streaming-state.md](streaming-state.md).
 
 ## Sources
 
@@ -50,8 +51,7 @@ paths are idempotent by key and do not write a snapshot marker.
 Hudi and Paimon use a catalog-to-location fallback because their native Spark streaming writers
 are path-based. Hudi resolves the table location from the session catalog. Paimon uses
 `FileStoreTable.location()`; `update`/CDC do not need the path, and catalog `append` uses the
-resolved path with the native Paimon streaming writer. This is the Spark 3.4 / Paimon 1.3.2
-compatibility path, not native catalog `toTable` streaming.
+resolved path with the native Paimon streaming writer.
 
 ## Full refresh
 

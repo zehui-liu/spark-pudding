@@ -22,7 +22,7 @@
     <parent>
         <groupId>org.pudding</groupId>
         <artifactId>runtime</artifactId>
-        <version>1.0.1-SNAPSHOT</version>
+        <version>1.1.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>iceberg-runtime</artifactId>
@@ -63,8 +63,9 @@
             <artifactId>iceberg-aws-bundle</artifactId>
             <version>${iceberg.version}</version>
         </dependency>
-        <!-- The Iceberg Spark 3.4 runtime references scala.jdk.CollectionConverters, which Spark
-             3.4 (Scala 2.12) does not provide. Shade the compatibility shim into this runtime. -->
+        <!-- The Iceberg Spark runtime references scala.jdk.CollectionConverters, which Spark
+             3.4 and 3.5 (Scala 2.12) do not provide. Shade the compatibility shim into this
+             runtime. -->
         <dependency>
             <groupId>org.scala-lang.modules</groupId>
             <artifactId>scala-collection-compat_${scala.binary.version}</artifactId>

@@ -1,45 +1,69 @@
 # Compatibility and test matrix
 
-Spark Pudding targets one Spark baseline per release. Connector runtimes and lakehouse format
-libraries are binary-bound to that baseline, so the versions below form a tested set rather than
-independent options. The product version policy, release lines and branch rules are defined in
-[versioning.md](versioning.md).
+Spark Pudding builds one source tree for each Spark compatibility line in a product release.
+Spark 3.4 and Spark 3.5 are built from the same branch and source tree with a Maven profile, and
+each profile assembles a distribution whose filename identifies the exact Spark version.
+Connector runtimes and lakehouse format libraries are binary-bound to the Spark line, so the
+versions below form a tested set rather than independent options. The product version policy,
+release lines and branch rules are defined in [versioning.md](versioning.md).
+
+## Build profiles
+
+| Profile | Spark | Distribution | Notes |
+| --- | --- | --- | --- |
+| `spark-3.4` | 3.4.0 | `spark-pudding-<productVersion>-spark3.4.0.tar.gz` | Default profile (`activeByDefault`) |
+| `spark-3.5` | 3.5.10 | `spark-pudding-<productVersion>-spark3.5.10.tar.gz` | Selected with `-Pspark-3.5` |
+
+```shell
+mvn clean verify                 # Spark 3.4 profile
+mvn clean verify -Pspark-3.5     # Spark 3.5 profile
+```
 
 ## Build and runtime matrix
 
-| Component | Tested version | Notes |
-| --- | --- | --- |
-| JDK | 11, 17 | CI runs the full verify on JDK 11, compiles on JDK 11 and 17, and runs the test phase plus native CDC/lakehouse container regressions on JDK 17. The build rejects JDK 8 and JDK 18+ at the `validate` phase. |
-| Scala | 2.12.18 | `scala.binary.version` is `2.12`; Scala 2.13 and Scala 3 are not supported. |
-| Apache Spark | 3.4.0 | `spark.version` in the root `pom.xml`. The driver must use the same version. |
-| Hadoop client | 3.3.4 | `hadoop.version`; bundled S3A, OSS, Azure ABFS/WASB, GCS and COS runtime packs. |
-| HDFS test container | 3.3.6 | `apache/hadoop:3.3.6`; exercises the HDFS state and checkpoint paths. |
-| Hudi | 0.14.0 | Built for Spark 3.4 through `hudi.spark.binary.version`. |
-| Paimon | 1.3.2 | Built for Spark 3.4 through `paimon.spark.binary.version`. |
-| Iceberg | 1.5.0 | Built for Spark 3.4 through `iceberg.spark.binary.version`. |
-| Kafka connector | 3.4.0 | Follows `spark.version`; the test container runs Kafka 3.8.0. |
-| Confluent Schema Registry | 7.4.0 | Optional `kafka-schema-registry-runtime`; Avro/Protobuf decoding only. |
-| Elasticsearch connector | 8.9.1 | `elasticsearch.version`. |
-| MongoDB Spark connector | 10.5.0 | `mongodb.spark.version`. |
-| Debezium | 1.9.8.Final | Last Java 8-compatible line; `debezium.version`. Used by native MySQL/PostgreSQL CDC. |
-| Kafka Connect API | 3.2.0 | `debezium.connect.version`; bundled by `cdc-runtime`. |
-| MongoDB Java driver | 5.1.4 | `mongodb.driver.version`; shared by `cdc-runtime` and `mongodb-runtime`. |
-| Maven | 3.8.7 | The CI workflow uses the Maven version from the runner setup. |
+| Component | Spark 3.4 profile | Spark 3.5 profile | Notes |
+| --- | --- | --- | --- |
+| JDK | 11, 17 | 11, 17 | CI runs the full verify on JDK 11, compiles on JDK 11 and 17, and runs the test phase plus native CDC/lakehouse container regressions on JDK 17. The build rejects JDK 8 and JDK 18+ at the `validate` phase. |
+| Scala | 2.12.18 | 2.12.18 | `scala.binary.version` is `2.12`; Scala 2.13 and Scala 3 are not supported. |
+| Apache Spark | 3.4.0 | 3.5.10 | `spark.version` in the root `pom.xml`, set by the Spark profile. The driver must use the same version. |
+| Hadoop client | 3.3.4 | 3.3.4 | `hadoop.version`; bundled S3A, OSS, Azure ABFS/WASB, GCS and COS runtime packs. |
+| HDFS test container | 3.3.6 | 3.3.6 | `apache/hadoop:3.3.6`; exercises the HDFS state and checkpoint paths. |
+| Hudi | 0.14.0 | 0.15.0 | Built for Spark 3.4 or 3.5 through `hudi.spark.binary.version`. |
+| Paimon | 1.3.2 | 1.3.2 | Built for Spark 3.4 or 3.5 through `paimon.spark.binary.version`. |
+| Iceberg | 1.5.0 | 1.5.0 | Built for Spark 3.4 or 3.5 through `iceberg.spark.binary.version`. |
+| Kafka connector | 3.4.0 | 3.5.10 | Follows `spark.version`; the test container runs Kafka 3.8.0. |
+| Confluent Schema Registry | 7.4.0 | 7.4.0 | Optional `kafka-schema-registry-runtime`; Avro/Protobuf decoding only. |
+| Elasticsearch connector | 8.9.1 | 8.9.1 | `elasticsearch.version`. |
+| MongoDB Spark connector | 10.5.0 | 10.5.0 | `mongodb.spark.version`. |
+| Debezium | 1.9.8.Final | 1.9.8.Final | Last Java 8-compatible line; `debezium.version`. Used by native MySQL/PostgreSQL CDC. |
+| Kafka Connect API | 3.2.0 | 3.2.0 | `debezium.connect.version`; bundled by `cdc-runtime`. |
+| MongoDB Java driver | 5.1.4 | 5.1.4 | `mongodb.driver.version`; shared by `cdc-runtime` and `mongodb-runtime`. |
+| Maven | 3.8.7 | 3.8.7 | The CI workflow uses the Maven version from the runner setup. |
 
-Not covered: Windows, JDK 8 and JDK 18+, Spark 3.3 or 3.5, Hadoop 2, Scala 2.13/3, and
-Kubernetes distributions other than the documented kind-based workflow.
+Not covered: Windows, JDK 8 and JDK 18+, Spark 3.3, Hadoop 2, Scala 2.13/3, and Kubernetes
+distributions other than the documented kind-based workflow.
 
 ## Changing versions
 
-Do not change `spark.version` in isolation. Update the format runtimes and connectors together:
+Do not change `spark.version` in isolation. The Spark profiles in the root `pom.xml` change the
+coupled Spark-bound properties together:
 
+- `spark.version` selects the Spark and Kafka connector artifacts;
+- `spark.compat.version` is the compatibility line written to the capability manifest;
+- `kafka.clients.version` pins the `kafka-clients` API used by the optional Schema Registry
+  runtime to the version Spark's Kafka connector is built against (3.3.2 for Spark 3.4, 3.4.1
+  for Spark 3.5); it does not equal `spark.version` on Spark 3.5;
+- `jackson.version` pins `jackson-core`, `jackson-databind` and `jackson-annotations` to the
+  Jackson line of the Spark profile (2.14.2 for Spark 3.4, 2.15.2 for Spark 3.5), so Spark's
+  transitive Avro dependency does not select an older `jackson-core`;
 - `hudi.spark.binary.version`, `paimon.spark.binary.version` and
   `iceberg.spark.binary.version` select the Spark-bound artifacts;
-- `spark-sql-kafka-0-10_2.12` follows `spark.version`;
+- `hudi.version` must be a release that publishes the selected Hudi Spark bundle;
 - `elasticsearch.version` and `mongodb.spark.version` pin their connector lines.
 
-Then run `mvn clean verify`, the container-backed tests below, and the Kubernetes image check
-described in `README.md`. A capability manifest from a different baseline is not interchangeable.
+Then run `mvn clean verify` and `mvn clean verify -Pspark-3.5`, the container-backed tests below,
+and the Kubernetes image check described in `README.md`. A capability manifest from a different
+baseline is not interchangeable.
 
 ## Local and container-backed tests
 

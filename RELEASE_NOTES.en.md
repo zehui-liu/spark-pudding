@@ -2,6 +2,33 @@
 
 English | [简体中文](RELEASE_NOTES.md)
 
+## v1.1.0 — Unreleased
+
+> Status: in development on `main` as `1.1.0-SNAPSHOT`.
+> Branch: `main`
+
+Release artifacts, built from the same source tree with one profile per Spark line:
+
+- `spark-pudding-1.1.0-spark3.4.0.tar.gz` (`spark-3.4` profile)
+- `spark-pudding-1.1.0-spark3.5.10.tar.gz` (`spark-3.5` profile)
+
+Highlights:
+
+- **Spark 3.5 support**: the new `spark-3.5` Maven profile selects Spark 3.5.10, Hudi 0.15.0,
+  Iceberg 1.5.0's Spark 3.5 runtime and Paimon 1.3.2's Spark 3.5 artifact. Spark 3.4 remains
+  the default `spark-3.4` profile; existing job pipeline configuration remains valid, but
+  `SPARK_HOME` and `job.sparkHome` must point at the Spark 3.5.10 installation for the Spark 3.5
+  distribution.
+- **Spark-versioned distributions**: distribution directories and archives include the exact
+  `spark.version` so a package cannot be mistaken for a different Spark baseline. The default
+  Kubernetes image tag includes the same Spark version.
+- **Capability manifest schema 2.2**: adds `sparkCompatVersion` (`3.4` or `3.5`); manifests
+  written with schema 2.0/2.1 remain readable and derive the compatibility line from
+  `sparkVersion`.
+- **Kafka and Jackson alignment**: `kafka.clients.version` pins the client API used by the
+  optional Schema Registry runtime to the version Spark's Kafka connector is built against, and
+  `jackson.version` pins the Jackson core artifacts to the Spark profile's Jackson line.
+
 ## v1.0.0 — 2026-11-12
 
 > Status: released as `v1.0.0` on 2026-11-17. The tag points at the commit that passed the

@@ -33,34 +33,41 @@ Prerequisites:
 - JDK 11 or 17 (JDK 11 is the primary CI baseline; JDK 17 is also tested; the build rejects
   JDK 8 and JDK 18+ at the `validate` phase)
 - Maven 3.8.7
-- Apache Spark 3.4.0, Hadoop 3.x and Scala 2.12 for the runtime
+- Apache Spark 3.4.0 or 3.5.10, Hadoop 3.x and Scala 2.12 for the runtime
 
 Build and test everything:
 
 ```shell
-mvn clean verify
+mvn clean verify                 # Spark 3.4 profile (default)
+mvn clean verify -Pspark-3.5     # Spark 3.5 profile
 ```
 
 Tests are run with ScalaTest. `verify` also assembles the distribution and checks that every
 connector, provider and runtime module produced a jar in `libs`; the build fails if a component
 jar is missing.
 
-The build produces:
+The build produces one distribution per Spark profile, with the exact Spark version in the
+directory and archive name:
 
 ```text
-build/target/spark-pudding-1.0.0/
-build/target/spark-pudding-1.0.0.tar.gz
+build/target/spark-pudding-1.1.0-spark3.4.0/
+build/target/spark-pudding-1.1.0-spark3.4.0.tar.gz
+build/target/spark-pudding-1.1.0-spark3.5.10/
+build/target/spark-pudding-1.1.0-spark3.5.10.tar.gz
 ```
 
-`spark.version` in the root `pom.xml` is the version the project is built and tested against. The
-Kubernetes image and the submit host's Spark installation must use the same version. The Iceberg,
-Hudi and Paimon dependencies use `iceberg.spark.binary.version`, `hudi.spark.binary.version` and
-`paimon.spark.binary.version`; `elasticsearch.version` and `mongodb.spark.version` pin the
-Elasticsearch and MongoDB connectors, and the Kafka connector follows `spark.version`. Update
-these together when changing the Spark baseline. `pudding k8s build-image` compares the Spark
-distribution version with the client jar manifest when both are available and refuses a
-mismatch; otherwise it warns and continues. The tested JDK, Spark, Hadoop, lakehouse and
-connector versions, the CI matrix, and the external-service test setup are documented in
+The `spark-3.4` and `spark-3.5` profiles in the root `pom.xml` are the only supported way to
+select a Spark baseline; do not override `spark.version` alone. The profiles change the coupled
+Spark-bound properties together: `spark.version`, `spark.compat.version`,
+`kafka.clients.version`, `jackson.version`, `iceberg.spark.binary.version`,
+`hudi.spark.binary.version`, `hudi.version` and `paimon.spark.binary.version`;
+`elasticsearch.version` and `mongodb.spark.version` pin the
+Elasticsearch and MongoDB connectors, and the Kafka connector follows `spark.version`. The
+Kubernetes image and the submit host's Spark installation must use the same version as the
+distribution. `pudding k8s build-image` compares the Spark distribution version with the client
+jar manifest when both are available and refuses a mismatch; otherwise it warns and continues.
+The tested JDK, Spark, Hadoop, lakehouse and connector versions, the CI matrix, and the
+external-service test setup are documented in
 [build/doc/compatibility.md](build/doc/compatibility.md).
 
 ## Submission SDK and execution targets
@@ -112,12 +119,14 @@ matrix, validation rules and trigger syntax.
 
 ## Quick start
 
-1. Unpack the distribution and set the environment:
+1. Unpack the distribution and set the environment. The example uses the Spark 3.4 profile; for
+   Spark 3.5.10 use the same steps with `spark-pudding-1.1.0-spark3.5.10` and point `SPARK_HOME`
+   and `job.sparkHome` at the matching Spark 3.5.10 installation:
 
 ```shell
-mkdir -p spark-pudding-1.0.0
-tar -xzf spark-pudding-1.0.0.tar.gz -C spark-pudding-1.0.0
-export PUDDING_HOME="$PWD/spark-pudding-1.0.0"
+mkdir -p spark-pudding-1.1.0-spark3.4.0
+tar -xzf spark-pudding-1.1.0-spark3.4.0.tar.gz -C spark-pudding-1.1.0-spark3.4.0
+export PUDDING_HOME="$PWD/spark-pudding-1.1.0-spark3.4.0"
 export JAVA_HOME=/path/to/jdk-11
 # JDK 17 is also supported: export JAVA_HOME=/path/to/jdk-17
 export PATH="$JAVA_HOME/bin:$PATH"
@@ -140,14 +149,14 @@ otherwise set them here. The client and drivers require JDK 11 or 17.
 ```yaml
 job:
   mode: batch
-  sparkHome: '/path/to/spark-3.4.0-bin-hadoop3'
-  sparkPuddingHome: '/path/to/spark-pudding-1.0.0'
+  sparkHome: '/path/to/spark-3.4.0-bin-hadoop3'   # use spark-3.5.10-bin-hadoop3 for Spark 3.5.10
+  sparkPuddingHome: '/path/to/spark-pudding-1.1.0-spark3.4.0'
   master: local[*]
   deployMode: client
 source:
   - type: file-common-source
     config:
-      path: '/path/to/spark-pudding-1.0.0/examples/data/demo.csv'
+      path: '/path/to/spark-pudding-1.1.0-spark3.4.0/examples/data/demo.csv'
       fileType: csv
 ```
 
@@ -375,9 +384,10 @@ staging job before rolling it out.
 ### Hudi, Paimon and Iceberg
 
 Hudi, Paimon and Iceberg are available as catalogs and as source/sink connectors. The bundled
-modules are built against Hudi 0.14.0, Paimon 1.3.2 and Iceberg 1.5.0 for Spark 3.4. See
-[build/doc/lakehouse-matrix.md](build/doc/lakehouse-matrix.md) for source/sink semantics,
-catalog/path behavior, full-refresh atomicity and test coverage.
+modules are built against Hudi 0.14.0 or 0.15.0 (Spark 3.4 or 3.5 profile), Paimon 1.3.2 and
+Iceberg 1.5.0. See [build/doc/compatibility.md](build/doc/compatibility.md) for the per-profile
+matrix and [build/doc/lakehouse-matrix.md](build/doc/lakehouse-matrix.md) for source/sink
+semantics, catalog/path behavior, full-refresh atomicity and test coverage.
 
 #### Hudi
 
@@ -784,9 +794,9 @@ Rules and limits:
 - Streaming jobs accept exactly one sink so one checkpoint owns the Kafka offsets. All modes
   accept exactly one sink; split multi-target pipelines into separate jobs.
 - Hudi and Paimon streaming accept a catalog table and resolve its storage location. Paimon
-  1.3.2 + Spark 3.4 has no native catalog `toTable` streaming writer, so append uses the resolved
-  path while update/CDC use the direct primary-key writer. Iceberg streaming requires an Iceberg
-  catalog. All three formats require the target table to exist before the query starts.
+  append uses the resolved path while update/CDC use the direct primary-key writer. Iceberg
+  streaming requires an Iceberg catalog. All three formats require the target table to exist
+  before the query starts.
 - `outputMode` is `append` or `update` for Hudi, Iceberg, Paimon, Elasticsearch, JDBC and MySQL.
   `update` requires `recordKeyFields` (or `idField` for Elasticsearch) and is intended for
   stateful aggregation output; file, Kafka and MongoDB streaming sinks are append-only. `complete`
@@ -1098,16 +1108,17 @@ artifacts rather than components, so they are not listed separately; the client 
 runtime jar for each connector used by a job.
 
 ```yaml
-schemaVersion: "2.1"
-productVersion: "1.0.0"
+schemaVersion: "2.2"
+productVersion: "1.1.0"
 sparkVersion: "3.4.0"
+sparkCompatVersion: "3.4"
 scalaBinaryVersion: "2.12"
 components:
   - kind: source
     type: mongodb-source
     className: org.pudding.source.MongodbSource
     module: mongodb-source
-    jar: mongodb-source-1.0.0.jar
+    jar: mongodb-source-1.1.0.jar
     capabilities:
       connectionTypes: [mongodb]
       catalogTypes: []
@@ -1199,8 +1210,8 @@ Starting the engine directly is an alternative to `pudding submit`. The pipeline
   --master yarn \
   --deploy-mode cluster \
   --files "$PUDDING_HOME/examples/read_csv_example.json" \
-  --jars "$PUDDING_HOME/libs/console-sink-1.0.0.jar,$PUDDING_HOME/libs/file-common-source-1.0.0.jar" \
-  "$PUDDING_HOME/libs/pudding-core-1.0.0.jar" \
+  --jars "$PUDDING_HOME/libs/console-sink-1.1.0.jar,$PUDDING_HOME/libs/file-common-source-1.1.0.jar" \
+  "$PUDDING_HOME/libs/pudding-core-1.1.0.jar" \
   --confType json \
   --jobFile read_csv_example.json
 ```

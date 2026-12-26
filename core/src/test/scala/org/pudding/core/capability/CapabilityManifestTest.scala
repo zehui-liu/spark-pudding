@@ -129,6 +129,8 @@ class CapabilityManifestTest extends AnyFunSuite with Matchers {
 
     manifest.schemaVersion shouldBe "2.0"
     manifest.productVersion shouldBe "1.0.0"
+    manifest.sparkVersion shouldBe "3.4.0"
+    manifest.sparkCompatVersion shouldBe "3.4"
     manifest.components.map(_.key).toSet shouldBe
       Set("source:file-common-source", "sink:hudi-sink", "transform:filter-transform")
     manifest.capabilitySetHash.length shouldBe 64
@@ -149,6 +151,7 @@ class CapabilityManifestTest extends AnyFunSuite with Matchers {
 
     val rendered = CapabilityManifestYaml.render(manifest)
     rendered should include ("schemaVersion:")
+    rendered should not include ("sparkCompatVersion")
     rendered should include ("file-common-source")
     rendered should include ("syncIncrementalSemantics:")
     rendered should include ("idempotentSyncIncrementalSemantics:")
@@ -181,6 +184,7 @@ class CapabilityManifestTest extends AnyFunSuite with Matchers {
         |""".stripMargin
     val manifest = CapabilityManifest.parseManifest(text, "<2.1>")
     manifest.schemaVersion shouldBe "2.1"
+    manifest.sparkCompatVersion shouldBe "3.4"
     val capabilities = manifest.components.head.capabilities
     capabilities.streamingOutputModes shouldBe Seq("append", "update")
     capabilities.streamingUpsert shouldBe true
@@ -188,7 +192,57 @@ class CapabilityManifestTest extends AnyFunSuite with Matchers {
     val rendered = CapabilityManifestYaml.render(manifest)
     rendered should include ("streamingOutputModes:")
     rendered should include ("streamingUpsert:")
+    rendered should not include ("sparkCompatVersion")
     CapabilityManifest.parseManifest(rendered, "<2.1-rendered>") shouldBe manifest
+  }
+
+  test("parse schema 2.2 with an explicit Spark compatibility line") {
+    val text =
+      """
+        |schemaVersion: "2.2"
+        |productVersion: "1.1.0"
+        |sparkVersion: "3.5.10"
+        |sparkCompatVersion: "3.5"
+        |scalaBinaryVersion: "2.12"
+        |generatedAt: "2026-10-25T00:00:00Z"
+        |components:
+        |  - kind: sink
+        |    type: console-sink
+        |    className: org.pudding.sink.ConsoleSink
+        |    module: console-sink
+        |    jar: console-sink-1.1.0.jar
+        |""".stripMargin
+    val manifest = CapabilityManifest.parseManifest(text, "<2.2>")
+    manifest.schemaVersion shouldBe "2.2"
+    manifest.sparkVersion shouldBe "3.5.10"
+    manifest.sparkCompatVersion shouldBe "3.5"
+
+    val rendered = CapabilityManifestYaml.render(manifest)
+    rendered should include ("sparkCompatVersion:")
+    rendered should include ("3.5")
+    CapabilityManifest.parseManifest(rendered, "<2.2-rendered>") shouldBe manifest
+  }
+
+  test("reject a Spark compatibility line that contradicts sparkVersion") {
+    val text =
+      """
+        |schemaVersion: "2.2"
+        |productVersion: "1.1.0"
+        |sparkVersion: "3.5.10"
+        |sparkCompatVersion: "3.4"
+        |scalaBinaryVersion: "2.12"
+        |generatedAt: "2026-10-25T00:00:00Z"
+        |components:
+        |  - kind: sink
+        |    type: console-sink
+        |    className: org.pudding.sink.ConsoleSink
+        |    module: console-sink
+        |    jar: console-sink-1.1.0.jar
+        |""".stripMargin
+    val error = intercept[PuddingException] {
+      CapabilityManifest.parseManifest(text, "<mismatch>")
+    }
+    error.getMessage should include ("sparkCompatVersion that does not match sparkVersion")
   }
 
   test("hash is stable across component order and jar versions") {

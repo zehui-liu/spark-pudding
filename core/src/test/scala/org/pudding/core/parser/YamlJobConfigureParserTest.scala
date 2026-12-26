@@ -61,6 +61,34 @@ class YamlJobConfigureParserTest extends AnyFunSuite with Matchers {
     assert(job.describe.get == "spark test job")
   }
 
+  test("preserve schema field order for more than four fields") {
+    val conf =
+      """
+        |job:
+        |  mode: batch
+        |  appName: schema order
+        |source:
+        |  - type: file-common-source
+        |    id: source-1
+        |    config:
+        |      schema:
+        |        id: long
+        |        name: string
+        |        age: int
+        |        city: string
+        |        amount: double
+        |sink:
+        |  - type: console-sink
+        |    id: sink-1
+        |    dependency: source-1
+        |""".stripMargin
+
+    val pipeline = new YamlJobConfigureParser().parseFromString(conf)
+    val schema = pipeline.sources.head.config.get("schema")
+      .asInstanceOf[Map[String, Any]]
+    schema.keys.toSeq shouldBe Seq("id", "name", "age", "city", "amount")
+  }
+
   test("test method parse without transform") {
     val jobPipelineCfg = new YamlJobConfigureParser().parseFromString(
       Source.fromResource("spark-pudding-test-withoutTransform.yaml").mkString)

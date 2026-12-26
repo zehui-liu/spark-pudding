@@ -101,7 +101,7 @@ if [[ -n "${SPARK_HOME:-}" && -d "$SPARK_HOME/jars" ]]; then
 elif command -v hadoop >/dev/null 2>&1; then
   CLASSPATH="$CLIENT_JAR:$(hadoop classpath)$EXTRA_CONF$OBJECT_STORE_JARS"
 else
-  die "set SPARK_HOME to a Spark 3.4 installation or put hadoop on PATH"
+  die "set SPARK_HOME to the Spark installation matching this distribution or put hadoop on PATH"
 fi
 
 if [[ -n "${PUDDING_CHECKPOINT_CLASSPATH:-}" ]]; then

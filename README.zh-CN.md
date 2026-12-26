@@ -31,32 +31,36 @@
 - Unix 类系统（Linux 或 macOS）
 - JDK 11 或 17（JDK 11 是主要 CI 基线，JDK 17 也会验证；JDK 8 和 JDK 18+ 会被构建拒绝）
 - Maven 3.8.7
-- 运行环境使用 Apache Spark 3.4.0、Hadoop 3.x 和 Scala 2.12
+- 运行环境使用 Apache Spark 3.4.0 或 3.5.10、Hadoop 3.x 和 Scala 2.12
 
 构建并测试全部内容：
 
 ```shell
-mvn clean verify
+mvn clean verify                 # Spark 3.4 profile（默认）
+mvn clean verify -Pspark-3.5     # Spark 3.5 profile
 ```
 
 测试使用 ScalaTest 运行。`verify` 还会组装发行包，并检查每个 connector、provider 和 runtime
 模块是否都在 `libs` 中产出了 jar；缺少组件 jar 时构建会失败。
 
-构建产物：
+每个 Spark profile 各产出一个发行包，目录和压缩包名包含精确的 Spark 版本：
 
 ```text
-build/target/spark-pudding-1.0.0/
-build/target/spark-pudding-1.0.0.tar.gz
+build/target/spark-pudding-1.1.0-spark3.4.0/
+build/target/spark-pudding-1.1.0-spark3.4.0.tar.gz
+build/target/spark-pudding-1.1.0-spark3.5.10/
+build/target/spark-pudding-1.1.0-spark3.5.10.tar.gz
 ```
 
-根 `pom.xml` 中的 `spark.version` 是项目构建和测试所针对的版本。Kubernetes 镜像和提交主机的
-Spark 安装必须使用相同版本。Iceberg、Hudi 和 Paimon 依赖分别使用
-`iceberg.spark.binary.version`、`hudi.spark.binary.version` 和
-`paimon.spark.binary.version`；`elasticsearch.version` 和 `mongodb.spark.version` 固定
-Elasticsearch 和 MongoDB connector 的版本，Kafka connector 跟随 `spark.version`。修改 Spark
-基线时需要一起更新这些版本。`pudding k8s build-image` 在两者都可用时会比较 Spark 发行版本和客户端
-jar manifest，不一致时拒绝继续；无法比较时给出警告并继续。经过测试的 JDK、Spark、Hadoop、
-lakehouse 和 connector 版本、CI 矩阵以及外部服务测试配置见
+根 `pom.xml` 中的 `spark-3.4` 和 `spark-3.5` profile 是选择 Spark 基线的唯一入口，不要单独覆盖
+`spark.version`。profile 会成组切换相互绑定的属性：`spark.version`、`spark.compat.version`、
+`kafka.clients.version`、`jackson.version`、`iceberg.spark.binary.version`、
+`hudi.spark.binary.version`、`hudi.version` 和 `paimon.spark.binary.version`；
+`elasticsearch.version` 和 `mongodb.spark.version` 固定
+Elasticsearch 和 MongoDB connector 的版本，Kafka connector 跟随 `spark.version`。Kubernetes
+镜像和提交主机的 Spark 安装必须与发行包的 Spark 版本一致。`pudding k8s build-image` 在两者都
+可用时会比较 Spark 发行版本和客户端 jar manifest，不一致时拒绝继续；无法比较时给出警告并继续。
+经过测试的 JDK、Spark、Hadoop、lakehouse 和 connector 版本、CI 矩阵以及外部服务测试配置见
 [build/doc/compatibility.md](build/doc/compatibility.md)。
 
 ## 提交 SDK 与执行目标
@@ -103,12 +107,13 @@ job:
 
 ## 快速开始
 
-1. 解压发行包并设置环境：
+1. 解压发行包并设置环境。示例使用 Spark 3.4 profile；Spark 3.5.10 请将目录和压缩包名替换为
+   `spark-pudding-1.1.0-spark3.5.10`，并将 `SPARK_HOME` 和 `job.sparkHome` 指向 Spark 3.5.10：
 
 ```shell
-mkdir -p spark-pudding-1.0.0
-tar -xzf spark-pudding-1.0.0.tar.gz -C spark-pudding-1.0.0
-export PUDDING_HOME="$PWD/spark-pudding-1.0.0"
+mkdir -p spark-pudding-1.1.0-spark3.4.0
+tar -xzf spark-pudding-1.1.0-spark3.4.0.tar.gz -C spark-pudding-1.1.0-spark3.4.0
+export PUDDING_HOME="$PWD/spark-pudding-1.1.0-spark3.4.0"
 export JAVA_HOME=/path/to/jdk-11
 # 也支持 JDK 17：export JAVA_HOME=/path/to/jdk-17
 export PATH="$JAVA_HOME/bin:$PATH"
@@ -131,14 +136,14 @@ YARN_CONF_DIR=/path/to/hadoop/etc/hadoop
 ```yaml
 job:
   mode: batch
-  sparkHome: '/path/to/spark-3.4.0-bin-hadoop3'
-  sparkPuddingHome: '/path/to/spark-pudding-1.0.0'
+  sparkHome: '/path/to/spark-3.4.0-bin-hadoop3'   # Spark 3.5.10 使用 spark-3.5.10-bin-hadoop3
+  sparkPuddingHome: '/path/to/spark-pudding-1.1.0-spark3.4.0'
   master: local[*]
   deployMode: client
 source:
   - type: file-common-source
     config:
-      path: '/path/to/spark-pudding-1.0.0/examples/data/demo.csv'
+      path: '/path/to/spark-pudding-1.1.0-spark3.4.0/examples/data/demo.csv'
       fileType: csv
 ```
 
@@ -354,9 +359,10 @@ driver 解析，并在使用前校验原生 catalog 类型。上线前请在 sta
 
 ### Hudi、Paimon 和 Iceberg
 
-Hudi、Paimon 和 Iceberg 既可作为 catalog，也可作为 source/sink connector。内置模块针对
-Spark 3.4 使用 Hudi 0.14.0、Paimon 1.3.2 和 Iceberg 1.5.0 构建。source/sink 语义、
-catalog/path 行为、全量替换原子性和测试覆盖见
+Hudi、Paimon 和 Iceberg 既可作为 catalog，也可作为 source/sink connector。内置模块按 Spark
+profile 使用 Hudi 0.14.0（Spark 3.4）或 0.15.0（Spark 3.5）、Paimon 1.3.2 和 Iceberg 1.5.0
+构建。各 profile 版本矩阵见 [build/doc/compatibility.md](build/doc/compatibility.md)，source/sink
+语义、catalog/path 行为、全量替换原子性和测试覆盖见
 [build/doc/lakehouse-matrix.md](build/doc/lakehouse-matrix.md)。
 
 #### Hudi
@@ -744,9 +750,9 @@ sink:
   subject 存在；未知 schema id 会失败，错误信息包含 topic 和 id。
 - Streaming 作业只接受一个 sink，因此一个 checkpoint 拥有 Kafka offset。所有模式都只接受一个
   sink；多目标管道请拆成多个作业。
-- Hudi 和 Paimon streaming 接受 catalog 表并解析其存储 location。Paimon 1.3.2 + Spark 3.4
-  没有原生 catalog `toTable` streaming writer，因此 append 使用解析出的 path，update/CDC 使用
-  直接的主键 writer。Iceberg streaming 需要 Iceberg catalog。三种格式都要求目标表已存在。
+- Hudi 和 Paimon streaming 接受 catalog 表并解析其存储 location。Paimon append 使用解析出的
+  path，update/CDC 使用直接的主键 writer。Iceberg streaming 需要 Iceberg catalog。三种格式
+  都要求目标表已存在。
 - Hudi、Iceberg、Paimon、Elasticsearch、JDBC 和 MySQL 支持 `outputMode: append` 或 `update`。
   `update` 需要 `recordKeyFields`（Elasticsearch 需要 `idField`），用于有状态聚合的变更输出；
   file、Kafka 和 MongoDB streaming sink 只支持 append；`complete` 仅用于 console 展示。湖仓
@@ -1033,16 +1039,17 @@ Elasticsearch、MongoDB、Kafka 以及可选的 Kafka Schema Registry runtime �
 client 会为作业使用的每个 connector 添加对应的 runtime jar。
 
 ```yaml
-schemaVersion: "2.1"
-productVersion: "1.0.0"
+schemaVersion: "2.2"
+productVersion: "1.1.0"
 sparkVersion: "3.4.0"
+sparkCompatVersion: "3.4"
 scalaBinaryVersion: "2.12"
 components:
   - kind: source
     type: mongodb-source
     className: org.pudding.source.MongodbSource
     module: mongodb-source
-    jar: mongodb-source-1.0.0.jar
+    jar: mongodb-source-1.1.0.jar
     capabilities:
       connectionTypes: [mongodb]
       catalogTypes: []
@@ -1128,8 +1135,8 @@ SDK 和全部 client 选项见 [client/README.md](client/README.md)；每个 `pu
   --master yarn \
   --deploy-mode cluster \
   --files "$PUDDING_HOME/examples/read_csv_example.json" \
-  --jars "$PUDDING_HOME/libs/console-sink-1.0.0.jar,$PUDDING_HOME/libs/file-common-source-1.0.0.jar" \
-  "$PUDDING_HOME/libs/pudding-core-1.0.0.jar" \
+  --jars "$PUDDING_HOME/libs/console-sink-1.1.0.jar,$PUDDING_HOME/libs/file-common-source-1.1.0.jar" \
+  "$PUDDING_HOME/libs/pudding-core-1.1.0.jar" \
   --confType json \
   --jobFile read_csv_example.json
 ```

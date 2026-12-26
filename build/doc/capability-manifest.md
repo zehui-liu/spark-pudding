@@ -25,9 +25,10 @@ component's `jar` exists in the distribution.
 ## Root manifest
 
 ```yaml
-schemaVersion: "2.1"
-productVersion: "1.0.0"
-sparkVersion: "3.4.0"
+schemaVersion: "2.2"
+productVersion: "1.1.0"
+sparkVersion: "3.5.10"
+sparkCompatVersion: "3.5"
 scalaBinaryVersion: "2.12"
 generatedAt: "2026-10-25T02:57:47Z"
 components:
@@ -35,7 +36,7 @@ components:
     type: mongodb-source
     className: org.pudding.source.MongodbSource
     module: mongodb-source
-    jar: mongodb-source-1.0.0.jar
+    jar: mongodb-source-1.1.0.jar
     capabilities:
       connectionTypes: [mongodb]
       catalogTypes: []
@@ -56,6 +57,8 @@ Fields:
 
 | Field | Meaning |
 | --- | --- |
+| `sparkVersion` | Exact Spark version the distribution was built and tested against; matches the Spark suffix in the distribution filename |
+| `sparkCompatVersion` | Spark compatibility line (`3.4` or `3.5`); added in schema 2.2 and derived from `sparkVersion` when reading older manifests |
 | `kind` | `source`, `sink`, `transform`, `connection` or `catalog` |
 | `type` | stable component identifier used in job configuration |
 | `className` | implementation class, informational |
@@ -190,13 +193,14 @@ the generator. If a connector jar is missing, the generator fails the build.
 
 ## Schema compatibility
 
-`schemaVersion` is independent of `productVersion`. The current schema is `2.1`, which adds
-streaming output-mode declarations to the `2.0` batch / `sync` / `streaming` mode model.
-Schema `2.0` manifests and fragments remain readable; new output-mode fields default to an empty
-list and `false`.
+`schemaVersion` is independent of `productVersion`. The current schema is `2.2`, which adds
+`sparkCompatVersion` to the `2.1` streaming output-mode declarations and the `2.0`
+batch / `sync` / `streaming` mode model. Schema `2.0` and `2.1` manifests and fragments remain
+readable; `sparkCompatVersion` is derived from `sparkVersion`, and new output-mode fields default
+to an empty list and `false`.
 
 Schema `1.0` is rejected; there is no automatic manifest migration. Regenerate the distribution
-manifest, and rewrite a third-party fragment for schema `2.0` or `2.1`. The retired `1.0`
+manifest, and rewrite a third-party fragment for schema `2.0`, `2.1` or `2.2`. The retired `1.0`
 capability field names are rejected explicitly even when a fragment declares a supported schema
 version, so a copied old fragment cannot silently lose capabilities:
 
