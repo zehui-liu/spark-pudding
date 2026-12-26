@@ -2,6 +2,29 @@
 
 [English](RELEASE_NOTES.en.md) | 简体中文
 
+## v1.1.0 — 未发布
+
+> 状态：正在 `main` 分支开发，`1.1.0-SNAPSHOT`。
+> 分支：`main`
+
+发布产物，同一份源码按 Spark 版本使用不同 profile 构建：
+
+- `spark-pudding-1.1.0-spark3.4.0.tar.gz`（`spark-3.4` profile）
+- `spark-pudding-1.1.0-spark3.5.10.tar.gz`（`spark-3.5` profile）
+
+主要变更：
+
+- **支持 Spark 3.5**：新增 `spark-3.5` Maven profile，选择 Spark 3.5.10、Hudi 0.15.0、Iceberg
+  1.5.0 的 Spark 3.5 runtime 和 Paimon 1.3.2 的 Spark 3.5 构件。Spark 3.4 仍为默认的
+  `spark-3.4` profile；作业配置无需修改。
+- **发行包带 Spark 版本**：发行包目录和压缩包名包含精确的 `spark.version`，避免与其它 Spark
+  基线混淆。
+- **能力清单 schema 2.2**：新增 `sparkCompatVersion`（`3.4` 或 `3.5`）；schema 2.0/2.1 的清单
+  仍可读取，并根据 `sparkVersion` 推导兼容线。
+- **Kafka client 与 Jackson 对齐**：新增 `kafka.clients.version`，将可选 Schema Registry
+  runtime 使用的 client API 固定为 Spark Kafka connector 所基于的版本；新增 `jackson.version`，
+  将 Jackson core 构件固定为对应 Spark profile 的 Jackson 版本线。
+
 ## v1.0.0 — 2026-11-12
 
 > 状态：已于 2026-11-17 发布为 `v1.0.0`，tag 指向通过最终 `mvn -B clean verify` 的提交。

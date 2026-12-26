@@ -178,7 +178,7 @@ if [[ -z "$EXPECTED_SPARK_VERSION" ]]; then
 elif [[ "$SPARK_VERSION" == "unknown" ]]; then
   echo "warning: could not detect the version of Spark at $SPARK_HOME" >&2
 elif [[ "$SPARK_VERSION" != "$EXPECTED_SPARK_VERSION" ]]; then
-  die "Spark $SPARK_VERSION at $SPARK_HOME does not match the project baseline" \
+  die "Spark $SPARK_VERSION at $SPARK_HOME does not match the distribution baseline" \
     "$EXPECTED_SPARK_VERSION; use a matching Spark distribution"
 fi
 

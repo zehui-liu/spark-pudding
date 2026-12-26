@@ -22,7 +22,7 @@
     <parent>
         <groupId>org.pudding</groupId>
         <artifactId>sink</artifactId>
-        <version>1.0.1-SNAPSHOT</version>
+        <version>1.1.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>hudi-sink</artifactId>
@@ -59,13 +59,13 @@
             <scope>test</scope>
         </dependency>
         <!--
-          The official Spark 3.4 bundle is packaged once by runtime/hudi-runtime. It contains
+          The official Spark bundle matching hudi.spark.binary.version is packaged once by runtime/hudi-runtime. It contains
           the Hudi SQL/catalog extension, data source, HFile metadata-table support and the
           relocated HBase/Jetty runtime; Spark, Hadoop and Hive come from the Spark distribution.
           This connector compiles against it as provided and does not embed it.
 
           The generic hudi-spark artifact is not used: its Spark integration is compiled against
-          Spark 3.2 and fails with NoSuchMethodError when the extension analyzes a Spark 3.4 plan.
+          Spark 3.2 and fails with NoSuchMethodError when the extension analyzes a newer Spark plan.
         -->
         <dependency>
             <groupId>org.apache.hudi</groupId>

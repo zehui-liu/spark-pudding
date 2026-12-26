@@ -39,7 +39,7 @@ import org.pudding.core.metric.StreamingMetrics
 /**
  * Driver-side Kafka consumer-lag and health metrics.
  *
- * Spark 3.4 does not include consumer lag in `StreamingQueryProgress`. The source end offset
+ * Spark 3.4 and 3.5 do not include consumer lag in `StreamingQueryProgress`. The source end offset
  * from progress is the offset Spark has consumed up to (exclusive); an AdminClient lookup of
  * the latest offsets for the same topic-partitions yields the number of records still pending.
  * The lookup is throttled and is never allowed to fail the streaming query.

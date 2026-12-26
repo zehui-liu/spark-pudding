@@ -49,7 +49,7 @@ spark-pudding 2.0.0 + Spark 4.0
 | 产品线 | Spark 基线 | 状态 |
 | --- | --- | --- |
 | `1.0.x` | Spark 3.4 | 当前维护线 |
-| `1.1.x` | Spark 3.4、3.5 | 计划中的 minor 线 |
+| `1.1.x` | Spark 3.4、3.5 | 当前开发线 |
 | `1.2.x` | Spark 3.4、3.5，并增加新组件 | 后续新增能力时的 minor 线 |
 | `2.0.x` | Spark 4.0 | 计划中的 major 线 |
 
@@ -82,11 +82,11 @@ v-2.0                 2.0.x 维护
 v1.1.0
 ```
 
-同一个 tag 可以发布多个 Spark 专用发行包：
+同一个 tag 可以发布多个 Spark 专用发行包。文件名带构建和测试时使用的精确 `spark.version`：
 
 ```text
-spark-pudding-1.1.0-spark3.4.tar.gz
-spark-pudding-1.1.0-spark3.5.tar.gz
+spark-pudding-1.1.0-spark3.4.0.tar.gz
+spark-pudding-1.1.0-spark3.5.10.tar.gz
 ```
 
 除非产品线确实需要独立发布，否则不要创建 `v1.1.0-spark3.4`、`v1.1.0-spark3.5` 这类
@@ -96,7 +96,7 @@ spark-pudding-1.1.0-spark3.5.tar.gz
 
 ```yaml
 productVersion: 1.1.0
-sparkVersion: 3.5.x
+sparkVersion: 3.5.10
 sparkCompatVersion: "3.5"
 scalaBinaryVersion: "2.12"
 ```

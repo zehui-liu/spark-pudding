@@ -109,10 +109,10 @@ and their Jackson/Guava dependencies under `org.pudding.kafka.schema.shaded.*`; 
 classes are provided by Spark. It is deliberately separate from `kafka-runtime` so JSON-only
 Kafka jobs do not carry an 18 MB Avro/Protobuf runtime or its classpath conflicts.
 
-`iceberg-runtime` also shades `scala-collection-compat_2.12`. Iceberg's Spark 3.4 runtime uses
-`scala.jdk.CollectionConverters`, which is a Scala 2.13 API; Spark 3.4 runs on Scala 2.12. Do not
-replace the runtime jar with the plain Iceberg artifact, or the Iceberg SQL extension will fail
-with `ClassNotFoundException: scala.jdk.CollectionConverters$`.
+`iceberg-runtime` also shades `scala-collection-compat_2.12`. Iceberg's Spark runtime uses
+`scala.jdk.CollectionConverters`, which is a Scala 2.13 API; Spark 3.4 and 3.5 run on Scala 2.12.
+Do not replace the runtime jar with the plain Iceberg artifact, or the Iceberg SQL extension will
+fail with `ClassNotFoundException: scala.jdk.CollectionConverters$`.
 
 ## Capability manifest
 

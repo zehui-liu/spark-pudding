@@ -20,8 +20,8 @@ import java.util.Locale
 
 import scala.collection.JavaConverters._
 
-import org.apache.spark.sql.catalyst.encoders.RowEncoder
-import org.apache.spark.sql.{DataFrame, Row, SparkSession}
+import org.apache.spark.sql.{DataFrame, Encoder, Row, SparkSession}
+import org.apache.spark.sql.types.StructType
 
 import org.pudding.core.PuddingException
 import org.pudding.core.configure.ExecutionMode
@@ -160,7 +160,7 @@ class FileSource extends DataSource {
             buildRow(columns(i), v)
           }.toSeq
           Row(cols: _*)
-        })(RowEncoder(this.createStructType(schemas)))
+        })(this.rowEncoder(this.createStructType(schemas)))
       } else {
         val schemasSize = schemas.size
         val dataFrameLength = originalDataFrame.schema.length
@@ -174,6 +174,30 @@ class FileSource extends DataSource {
     } else {
       originalDataFrame
     }
+  }
+
+  /**
+   * Spark 3.5 exposes `Encoders.row(schema)` for a `Row` encoder and no longer publishes
+   * `RowEncoder.apply`; Spark 3.4 only has `RowEncoder.apply`. Resolve whichever exists at
+   * runtime so one connector compiles against both Spark lines.
+   */
+  private def rowEncoder(schema: StructType): Encoder[Row] = {
+    // scalastyle:off classforname
+    val encoders = Class.forName("org.apache.spark.sql.Encoders$")
+    val module = encoders.getField("MODULE$").get(null)
+    try {
+      encoders.getMethod("row", classOf[StructType])
+        .invoke(module, schema)
+        .asInstanceOf[Encoder[Row]]
+    } catch {
+      case _: NoSuchMethodException =>
+        val rowEncoder =
+          Class.forName("org.apache.spark.sql.catalyst.encoders.RowEncoder")
+        rowEncoder.getMethod("apply", classOf[StructType])
+          .invoke(null, schema)
+          .asInstanceOf[Encoder[Row]]
+    }
+    // scalastyle:on classforname
   }
 
   private def requiredString(cfg: Map[String, Any], key: String): String = {

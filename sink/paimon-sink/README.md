@@ -11,9 +11,9 @@ must already exist; the sink does not create it (Paimon creates its `default` da
 but other databases must be created first).
 
 Streaming catalog writes require an existing table. Full-row `update` and CDC use Paimon's
-direct primary-key writer and need no `path`. Paimon 1.3.2 on Spark 3.4 has no native
-catalog-based `toTable` streaming sink, so `append` resolves the catalog table's storage
-location and uses the path writer. The job does not need to repeat that path in its config.
+direct primary-key writer and need no `path`. For catalog `append`, the sink resolves the
+catalog table's storage location and uses the path writer. The job does not need to repeat that
+path in its config.
 
 ```yaml
 catalog:
@@ -116,8 +116,7 @@ Streaming writes require a checkpoint and an existing target table in either cat
 mode. `outputMode: update` requires a primary-key table whose primary keys are present in the
 stateful transform output; each micro-batch is written as full rows and Paimon merges them.
 CDC remains `outputMode: append` because deletes are carried by the operation column. For
-catalog `append`, the sink resolves `location()` and uses the native path streaming writer; this
-is the Paimon 1.3.2 + Spark 3.4 compatibility path for the missing catalog `toTable` streaming.
+catalog `append`, the sink resolves `location()` and uses the native path streaming writer.
 
 ```yaml
 config:

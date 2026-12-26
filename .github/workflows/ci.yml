@@ -7,8 +7,13 @@ on:
 
 jobs:
   verify:
+    name: Verify (${{ matrix.spark }}, JDK 11)
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        spark: ["spark-3.4", "spark-3.5"]
     env:
       PUDDING_TESTCONTAINERS: "true"
       PUDDING_TESTCONTAINERS_REQUIRED: "true"
@@ -24,12 +29,22 @@ jobs:
           cache: maven
 
       - name: Verify with container-backed integration tests
-        run: mvn -B clean verify
+        run: mvn -B -P${{ matrix.spark }} clean verify
+
+      - name: Upload distribution
+        uses: actions/upload-artifact@v4
+        with:
+          name: spark-pudding-${{ matrix.spark }}
+          path: build/target/spark-pudding-*-spark*.tar.gz
 
   jdk-17-tests:
-    name: Tests and CDC container regressions (JDK 17)
+    name: Tests and CDC container regressions (JDK 17, ${{ matrix.spark }})
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        spark: ["spark-3.4", "spark-3.5"]
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -42,28 +57,29 @@ jobs:
           cache: maven
 
       - name: Run tests without external containers
-        run: mvn -B test
+        run: mvn -B -P${{ matrix.spark }} test
 
       - name: Run CDC source and lakehouse container regressions
         env:
           PUDDING_TESTCONTAINERS: "true"
           PUDDING_TESTCONTAINERS_REQUIRED: "true"
         run: |
-          mvn -B -pl source/database-cdc-source -am test \
+          mvn -B -P${{ matrix.spark }} -pl source/database-cdc-source -am test \
             -DwildcardSuites=org.pudding.source.cdc.MysqlCdcSourceTest,org.pudding.source.cdc.PostgresCdcSourceTest,org.pudding.source.cdc.MongodbCdcSourceTest
-          mvn -B -pl integration/database-cdc-hudi-paimon-test -am test \
+          mvn -B -P${{ matrix.spark }} -pl integration/database-cdc-hudi-paimon-test -am test \
             -DwildcardSuites=org.pudding.integration.DatabaseCdcHudiPaimonTest
-          mvn -B -pl integration/database-cdc-iceberg-test -am test \
+          mvn -B -P${{ matrix.spark }} -pl integration/database-cdc-iceberg-test -am test \
             -DwildcardSuites=org.pudding.integration.DatabaseCdcIcebergTest
 
   compile:
-    name: Compile (JDK ${{ matrix.java }})
+    name: Compile (JDK ${{ matrix.java }}, ${{ matrix.spark }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         java: ["11", "17"]
+        spark: ["spark-3.4", "spark-3.5"]
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -76,4 +92,4 @@ jobs:
           cache: maven
 
       - name: Compile main and test sources
-        run: mvn -B test-compile
+        run: mvn -B -P${{ matrix.spark }} test-compile

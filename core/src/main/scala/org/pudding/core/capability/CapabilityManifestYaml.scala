@@ -42,6 +42,7 @@ object CapabilityManifestYaml {
       JField("schemaVersion", JString(manifest.schemaVersion)),
       JField("productVersion", JString(manifest.productVersion)),
       JField("sparkVersion", JString(manifest.sparkVersion)),
+      JField("sparkCompatVersion", JString(manifest.sparkCompatVersion)),
       JField("scalaBinaryVersion", JString(manifest.scalaBinaryVersion)),
       JField("generatedAt", JString(manifest.generatedAt)),
       JField(

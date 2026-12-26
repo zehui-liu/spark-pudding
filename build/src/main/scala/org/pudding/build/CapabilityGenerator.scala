@@ -60,17 +60,18 @@ object CapabilityGenerator {
   private case class Origin(module: String, jar: String)
 
   def main(args: Array[String]): Unit = {
-    if (args == null || args.length != 5) {
+    if (args == null || args.length != 6) {
       throw new PuddingException(
         "usage: CapabilityGenerator <repository-root> <version> <spark-version> " +
-          "<scala-binary-version> <output-file>")
+          "<spark-compat-version> <scala-binary-version> <output-file>")
     }
 
     val repositoryRoot = Paths.get(args(0)).toAbsolutePath.normalize()
     val version = args(1)
     val sparkVersion = args(2)
-    val scalaBinaryVersion = args(3)
-    val output = Paths.get(args(4)).toAbsolutePath.normalize()
+    val sparkCompatVersion = args(3)
+    val scalaBinaryVersion = args(4)
+    val output = Paths.get(args(5)).toAbsolutePath.normalize()
 
     val moduleJars = this.discoverModuleJars(repositoryRoot, version)
     val origins = this.scanOrigins(moduleJars)
@@ -84,6 +85,7 @@ object CapabilityGenerator {
         schemaVersion = CapabilityManifest.SchemaVersion,
         productVersion = version,
         sparkVersion = sparkVersion,
+        sparkCompatVersion = sparkCompatVersion,
         scalaBinaryVersion = scalaBinaryVersion,
         generatedAt = Instant.now().toString,
         components = components.sortBy(component => (component.kind, component.`type`)))

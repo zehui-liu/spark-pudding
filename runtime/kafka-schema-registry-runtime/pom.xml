@@ -22,7 +22,7 @@
     <parent>
         <groupId>org.pudding</groupId>
         <artifactId>runtime</artifactId>
-        <version>1.0.1-SNAPSHOT</version>
+        <version>1.1.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>kafka-schema-registry-runtime</artifactId>
@@ -59,8 +59,16 @@
         <dependency>
             <groupId>org.apache.kafka</groupId>
             <artifactId>kafka-clients</artifactId>
-            <version>${spark.version}</version>
+            <version>${kafka.clients.version}</version>
             <scope>provided</scope>
+        </dependency>
+        <!-- Confluent's Avro schema parser runs on Spark's Jackson databind. Pin jackson-core
+             to the same Jackson line so a transitive older core does not break the shaded
+             Confluent classes or the tests. -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-core</artifactId>
+            <version>${jackson.version}</version>
         </dependency>
         <dependency>
             <groupId>io.confluent</groupId>

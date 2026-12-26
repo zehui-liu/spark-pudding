@@ -206,8 +206,7 @@ class HudiSource extends DataSource with IncrementalSource {
       sparkSession: SparkSession,
       tablePath: String): HoodieTableMetaClient = {
     try {
-      HoodieTableMetaClient.builder()
-        .setConf(sparkSession.sessionState.newHadoopConf())
+      HudiCompat.metaClientBuilder(sparkSession.sessionState.newHadoopConf())
         .setBasePath(tablePath)
         .build()
     } catch {

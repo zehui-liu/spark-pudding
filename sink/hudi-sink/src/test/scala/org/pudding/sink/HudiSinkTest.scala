@@ -24,7 +24,6 @@ import scala.collection.JavaConverters._
 import scala.util.Try
 
 import org.apache.hadoop.fs.{FileSystem, Path}
-import org.apache.hudi.common.table.HoodieTableMetaClient
 import org.apache.spark.sql.{DataFrame, SparkSession}
 import org.apache.spark.sql.functions.max
 import org.pudding.core.PuddingException
@@ -269,8 +268,7 @@ class HudiSinkTest extends AnyFunSuite with Matchers with BeforeAndAfterAll {
       Set((9, "replacement"))
     sink.supportsAtomicReplace shouldBe true
 
-    val metaClient = HoodieTableMetaClient.builder()
-      .setConf(sparkSession.sessionState.newHadoopConf())
+    val metaClient = HudiCompat.metaClientBuilder(sparkSession.sessionState.newHadoopConf())
       .setBasePath(path.toString)
       .build()
     val latest = metaClient.getActiveTimeline

@@ -74,7 +74,7 @@ if [[ -n "${SPARK_HOME:-}" && -x "$SPARK_HOME/bin/spark-submit" ]]; then
 elif command -v spark-submit >/dev/null 2>&1; then
   SPARK_SUBMIT="$(command -v spark-submit)"
 else
-  die "set SPARK_HOME to a Spark 3.4 installation or put spark-submit on PATH"
+  die "set SPARK_HOME to the Spark installation matching this distribution or put spark-submit on PATH"
 fi
 
 JARS=""

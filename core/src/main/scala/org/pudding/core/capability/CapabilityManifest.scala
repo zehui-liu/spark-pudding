@@ -67,6 +67,7 @@ case class CapabilityManifest(
   schemaVersion: String,
   productVersion: String,
   sparkVersion: String,
+  sparkCompatVersion: String,
   scalaBinaryVersion: String,
   generatedAt: String,
   components: Seq[CapabilityComponent]) {
@@ -135,7 +136,7 @@ object CapabilityKind {
 
 object CapabilityManifest {
 
-  val SchemaVersion = "2.1"
+  val SchemaVersion = "2.2"
 
   val RootFileName = "capabilities.yaml"
 
@@ -144,9 +145,11 @@ object CapabilityManifest {
   val AlternateFragmentPath = "META-INF/spark-pudding/component.yml"
 
   /**
-   * Schema 2.0 manifests remain readable; 2.1 adds streaming output-mode declarations.
+   * Schema 2.0 manifests remain readable; 2.1 adds streaming output-mode declarations; 2.2
+   * adds the Spark compatibility line (`sparkCompatVersion`). Manifests written before 2.2
+   * derive the compatibility line from `sparkVersion`.
    */
-  private val SupportedSchemaVersions = Set("2.0", SchemaVersion)
+  private val SupportedSchemaVersions = Set("2.0", "2.1", SchemaVersion)
 
   /**
    * Schema 1.0 field names are rejected explicitly instead of being ignored, so a fragment that
@@ -199,10 +202,13 @@ object CapabilityManifest {
     val obj = this.asObject(root, source)
     val schemaVersion = this.requiredString(obj, "schemaVersion", source)
     this.checkSchema(schemaVersion, source)
+    val sparkVersion = this.requiredString(obj, "sparkVersion", source)
     val manifest = CapabilityManifest(
       schemaVersion = schemaVersion,
       productVersion = this.requiredString(obj, "productVersion", source),
-      sparkVersion = this.requiredString(obj, "sparkVersion", source),
+      sparkVersion = sparkVersion,
+      sparkCompatVersion = this.optionalString(obj, "sparkCompatVersion", source)
+        .getOrElse(this.compatVersionOf(sparkVersion)),
       scalaBinaryVersion = this.requiredString(obj, "scalaBinaryVersion", source),
       generatedAt = this.requiredString(obj, "generatedAt", source),
       components = this.components(obj, source))
@@ -245,6 +251,7 @@ object CapabilityManifest {
     Seq(
       "productVersion" -> manifest.productVersion,
       "sparkVersion" -> manifest.sparkVersion,
+      "sparkCompatVersion" -> manifest.sparkCompatVersion,
       "scalaBinaryVersion" -> manifest.scalaBinaryVersion,
       "generatedAt" -> manifest.generatedAt).foreach { case (key, value) =>
       if (value == null || value.trim.isEmpty) {
@@ -286,6 +293,11 @@ object CapabilityManifest {
         s"capability manifest in $source contains duplicate components: " +
           duplicated.mkString(", "))
     }
+  }
+
+  private def compatVersionOf(sparkVersion: String): String = {
+    val parts = sparkVersion.trim.split("\\.")
+    if (parts.length >= 2) parts(0) + "." + parts(1) else sparkVersion.trim
   }
 
   private def checkSchema(schemaVersion: String, source: String): Unit = {

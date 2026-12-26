@@ -22,7 +22,7 @@
     <parent>
         <groupId>org.pudding</groupId>
         <artifactId>maintenance</artifactId>
-        <version>1.0.1-SNAPSHOT</version>
+        <version>1.1.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>maintenance-spark</artifactId>
@@ -59,14 +59,15 @@
             <scope>test</scope>
         </dependency>
         <!--
-          Spark's provided Avro dependency pulls jackson-core 2.12 while Spark's databind is
-          2.14. Hudi table services use a Jackson 2.14 API in tests; pin core to the matching
-          version so the combined format test classpath is coherent.
+          Spark's provided Avro dependency pulls an older jackson-core while Spark's databind
+          is newer. Hudi table services use a Jackson API from the databind line in tests; pin
+          core to the Spark profile's matching version so the combined format test classpath is
+          coherent.
         -->
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-core</artifactId>
-            <version>2.14.2</version>
+            <version>${jackson.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>

@@ -51,7 +51,7 @@ Rules:
 | Product line | Spark baseline | Status |
 | --- | --- | --- |
 | `1.0.x` | Spark 3.4 | Current maintenance line |
-| `1.1.x` | Spark 3.4 and 3.5 | Planned minor line |
+| `1.1.x` | Spark 3.4 and 3.5 | Development line |
 | `1.2.x` | Spark 3.4 and 3.5 plus new components | Future minor line when capabilities are added |
 | `2.0.x` | Spark 4.0 | Planned major line |
 
@@ -85,11 +85,12 @@ A release uses one immutable product tag:
 v1.1.0
 ```
 
-The same tag can publish multiple Spark-specific distributions:
+The same tag can publish multiple Spark-specific distributions. The filename carries the exact
+`spark.version` the distribution was built and tested against:
 
 ```text
-spark-pudding-1.1.0-spark3.4.tar.gz
-spark-pudding-1.1.0-spark3.5.tar.gz
+spark-pudding-1.1.0-spark3.4.0.tar.gz
+spark-pudding-1.1.0-spark3.5.10.tar.gz
 ```
 
 Do not create separate tags such as `v1.1.0-spark3.4` and `v1.1.0-spark3.5` unless the product
@@ -99,7 +100,7 @@ Every distribution must identify its compatibility baseline:
 
 ```yaml
 productVersion: 1.1.0
-sparkVersion: 3.5.x
+sparkVersion: 3.5.10
 sparkCompatVersion: "3.5"
 scalaBinaryVersion: "2.12"
 ```

@@ -31,7 +31,7 @@ import org.apache.spark.unsafe.types.UTF8String
 import org.pudding.core.PuddingException
 
 /**
- * Spark 3.4 micro-batch stream backed by a driver-side CDC poller.
+ * Spark 3.4/3.5 micro-batch stream backed by a driver-side CDC poller.
  *
  * Each Spark partition is one ordered slice of JSON rows. The data source emits a single raw
  * string column; the Pudding adapter turns it into the user-declared typed columns using
