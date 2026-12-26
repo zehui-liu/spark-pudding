@@ -6,7 +6,7 @@ English | [简体中文](RELEASE_NOTES.md)
 
 > Status: released as `v1.0.0` on 2026-11-17. The tag points at the commit that passed the
 > final `mvn -B clean verify`.
-> Branch: `v-1.0-spark-3.4`
+> Branch: `release/1.0`
 
 Release artifacts:
 

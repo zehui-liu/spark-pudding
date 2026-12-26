@@ -60,9 +60,9 @@ spark-pudding 2.0.0 + Spark 4.0
 
 ```text
 main                  下一个 minor 或 major 版本的开发主线
-v-1.0-spark-3.4       1.0.x 维护
-v-1.1-spark-3.5       1.1.x 维护
-v-2.0                 2.0.x 维护
+release/1.0           1.0.x 维护（Spark 3.4）
+release/1.1           1.1.x 维护（Spark 3.4 和 3.5），在 v1.1.0 发布时创建
+release/2.0           2.0.x 维护（规划中）
 ```
 
 规则：
@@ -71,6 +71,7 @@ v-2.0                 2.0.x 维护
 - 发布维护分支只接收 bug 修复；
 - 修复先合入 `main`，再 cherry-pick 到受影响的维护分支；
 - 产品线发布时创建维护分支，不为每个 Spark 构建单独建分支；
+- 分支名只表示产品维护线，不使用 `v` 前缀和 Spark 版本后缀；Spark 版本体现在发布 tag、发行包文件名和 capability manifest 中；
 - Spark 3.4 和 3.5 使用同一分支和同一份源码构建，不拆分支；
 - 只有在源码或依赖基线无法共享时，才创建独立分支。
 

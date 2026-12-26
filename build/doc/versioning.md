@@ -62,9 +62,9 @@ Each minor line owns its own patch series. For example, fixes for `1.2.0` are re
 
 ```text
 main                  Development trunk for the next minor or major release
-v-1.0-spark-3.4       1.0.x maintenance
-v-1.1-spark-3.5       1.1.x maintenance
-v-2.0                 2.0.x maintenance
+release/1.0           1.0.x maintenance (Spark 3.4)
+release/1.1           1.1.x maintenance (Spark 3.4 and 3.5), created at v1.1.0 release
+release/2.0           2.0.x maintenance (planned)
 ```
 
 Rules:
@@ -73,6 +73,9 @@ Rules:
 - Release branches receive bug fixes only.
 - Fixes are merged to `main` first, then cherry-picked to the affected maintenance branches.
 - A maintenance branch is created when its product line is released, not for every Spark build.
+- Branch names identify the product maintenance line only; they do not use a `v` prefix or a
+  Spark version suffix. Spark versions are recorded in release tags, artifact names and
+  capability manifests.
 - Spark 3.4 and 3.5 are built from the same branch and source tree; they do not get separate
   branches.
 - A separate branch is created only when the source or dependency baseline cannot be shared.
