@@ -2,10 +2,11 @@
 
 English | [简体中文](RELEASE_NOTES.md)
 
-## v1.1.0 — Unreleased
+## v1.1.0 — 2026-12-26
 
-> Status: in development on `main` as `1.1.0-SNAPSHOT`.
-> Branch: `main`
+> Status: release `1.1.0`. The `v1.1.0` tag points at the commit that passed the final
+> `mvn -B clean verify` for both Spark profiles.
+> Branch: `main`; maintenance line: `release/1.1`
 
 Release artifacts, built from the same source tree with one profile per Spark line:
 

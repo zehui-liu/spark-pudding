@@ -2,10 +2,11 @@
 
 [English](RELEASE_NOTES.en.md) | 简体中文
 
-## v1.1.0 — 未发布
+## v1.1.0 — 2026-12-26
 
-> 状态：正在 `main` 分支开发，`1.1.0-SNAPSHOT`。
-> 分支：`main`
+> 状态：发布 `1.1.0`。`v1.1.0` tag 指向两个 Spark profile 都通过最终 `mvn -B clean verify`
+> 的提交。
+> 分支：`main`；维护线：`release/1.1`
 
 发布产物，同一份源码按 Spark 版本使用不同 profile 构建：
 
