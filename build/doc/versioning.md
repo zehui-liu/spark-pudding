@@ -62,8 +62,8 @@ Each minor line owns its own patch series. For example, fixes for `1.2.0` are re
 
 ```text
 main                  Development trunk for the next minor or major release
-v-1.0                 1.0.x maintenance
-v-1.1                 1.1.x maintenance
+v-1.0-spark-3.4       1.0.x maintenance
+v-1.1-spark-3.5       1.1.x maintenance
 v-2.0                 2.0.x maintenance
 ```
 
